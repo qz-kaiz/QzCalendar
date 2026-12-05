@@ -128,3 +128,18 @@
   display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px;
   animation: fade-up 200ms var(--ease) both;
 }
+
+/* ---------- Clickable days ---------- */
+.cal-day { cursor: pointer; }
+.cal-day:hover:not(.is-today) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.cal-day:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+
+/* ---------- Day panel ---------- */
+.day-panel .panel-form { gap: 18px; padding-top: 20px; }
+.day-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.day-panel-weekday { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.day-panel-header h2 { font-size: 24px; letter-spacing: -0.01em; }
+.day-add { display: flex; gap: 8px; }
+.day-panel .task-card { padding: 12px 8px 12px 16px; }
+.empty-state.small { padding: 32px 16px; }
+.empty-state.small .empty-emoji { font-size: 32px; }

@@ -10,6 +10,7 @@ import { initSettingsDialog } from './ui/settingsDialog.js';
 import { render, setView } from './ui/taskList.js';
 import { renderCalendar } from './ui/calendar.js';
 import { initTabs, applyTab } from './ui/tabs.js';
+import { initDayPanel, renderDayPanel, isDayPanelOpen } from './ui/dayPanel.js';
 
 initTheme();
 initSidebar((view) => setView(view));
@@ -17,6 +18,7 @@ initClassDialog();
 initTaskPanel();
 initSettingsDialog();
 initTabs();
+initDayPanel();
 
 // Quick add: type a title, optionally pick a date, press Enter
 const form = document.getElementById('quick-add');
@@ -39,7 +41,7 @@ form.addEventListener('submit', (event) => {
 });
 
 // Whenever data changes, redraw
-subscribe(() => { renderSidebar(); render(); renderCalendar(); applyTab(); });
+subscribe(() => { renderSidebar(); render(); renderCalendar(); applyTab(); if (isDayPanelOpen()) renderDayPanel(); });
 
 // Keyboard shortcut: press "n" anywhere to jump to the add box
 document.addEventListener('keydown', (e) => {

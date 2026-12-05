@@ -56,8 +56,7 @@ export function render() {
   const open = tasks.filter((t) => !t.completed);
   const done = tasks.filter((t) => t.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
 
-  const firstRender = seenIds === null;
-  if (firstRender) seenIds = new Set(getData().tasks.map((t) => t.id));
+  rememberTasks();
 
   area.replaceChildren();
 
@@ -116,6 +115,10 @@ function renderSummary() {
   summary.innerHTML = parts.length ? parts.join(' · ') : 'Nothing due today or tomorrow 🎉';
 }
 
+function rememberTasks() {
+  if (seenIds === null) seenIds = new Set(getData().tasks.map((t) => t.id));
+}
+
 function emptyState(kind, hasDone) {
   const [emoji, title, text] = EMPTY_MESSAGES[kind];
   const div = document.createElement('div');
@@ -126,7 +129,7 @@ function emptyState(kind, hasDone) {
   return div;
 }
 
-function taskCard(task) {
+export function taskCard(task) {
   const { classes } = getData();
   const cls = classes.find((c) => c.id === task.classId);
 
@@ -136,6 +139,7 @@ function taskCard(task) {
   if (task.completed) li.classList.add('is-done');
   if (isOverdue(task)) li.classList.add('is-overdue');
   if (cls) li.style.setProperty('--class-color', cls.color);
+  rememberTasks();
   if (!seenIds.has(task.id)) { li.classList.add('is-new'); seenIds.add(task.id); }
 
   // Check circle

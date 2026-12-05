@@ -5,6 +5,7 @@ import { getData, update } from '../store.js';
 import { CLASS_COLORS } from '../classes.js';
 import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime } from '../dates.js';
 import { openTaskPanel } from './taskPanel.js';
+import { openDayPanel } from './dayPanel.js';
 
 const root = document.getElementById('calendar-view');
 
@@ -163,6 +164,9 @@ function dayCell(date, tasks, today, view) {
   list.className = 'cal-tasks';
   for (const task of tasks) list.append(taskBar(task, today));
   cell.append(list);
+
+  // Click anywhere on the day (except a task bar) to open the day panel
+  cell.addEventListener('click', () => openDayPanel(date));
 
   const full = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   cell.setAttribute('aria-label', `${full}${date === today ? ' (today)' : ''}, ${tasks.length} task${tasks.length === 1 ? '' : 's'}`);

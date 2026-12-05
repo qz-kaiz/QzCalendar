@@ -132,6 +132,26 @@
     </main>
   </div>
 
+  <dialog class="panel day-panel" id="day-panel" aria-labelledby="day-panel-title">
+    <div class="panel-form">
+      <div class="day-panel-header">
+        <div>
+          <p class="day-panel-weekday" id="day-panel-weekday"></p>
+          <h2 id="day-panel-title"></h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Close" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form class="day-add" id="day-add" autocomplete="off">
+        <label class="visually-hidden" for="day-add-title">Add an assignment due this day</label>
+        <input id="day-add-title" type="text" maxlength="200" placeholder="Add an assignment due this day…">
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+      <div id="day-panel-tasks"></div>
+    </div>
+  </dialog>
+
   <dialog class="panel" id="task-panel" aria-labelledby="panel-heading">
     <form class="panel-form" id="task-form" autocomplete="off">
       <div class="panel-header">
