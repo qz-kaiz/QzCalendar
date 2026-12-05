@@ -13,6 +13,7 @@ const weekdayEl = document.getElementById('day-panel-weekday');
 const list = document.getElementById('day-panel-tasks');
 const form = document.getElementById('day-add');
 const input = document.getElementById('day-add-title');
+const pastNote = document.getElementById('day-past-note');
 
 let date = null;
 let returnFocusTo = null;
@@ -25,7 +26,7 @@ export function initDayPanel() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const title = input.value.trim();
-    if (!title) return;
+    if (!title || date < todayStr()) return; // no adding to past days
     const view = getActiveView();
     addTask({ title, dueDate: date, classId: view.startsWith('class:') ? view.slice(6) : null });
     input.value = '';
@@ -38,7 +39,8 @@ export function openDayPanel(dateStr) {
   returnFocusTo = document.activeElement;
   renderDayPanel();
   panel.showModal();
-  input.focus();
+  if (!form.hidden) input.focus();
+  else panel.querySelector('[data-close]').focus();
 }
 
 export function closeDayPanel() {
@@ -61,6 +63,11 @@ export function renderDayPanel() {
   const d = parseDateStr(date);
   const diff = daysFromToday(date);
   weekdayEl.textContent = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long' });
+  // Past days: you can look at them, but not add to them
+  const isPast = date < todayStr();
+  form.hidden = isPast;
+  pastNote.hidden = !isPast;
+
   titleEl.textContent = d.toLocaleDateString(undefined, { weekday: diff >= -1 && diff <= 1 ? 'long' : undefined, month: 'long', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 
   const tasks = getData().tasks

@@ -43,7 +43,8 @@ export function initAddDialog() {
 export function openAddDialog(startDate = '') {
   form.reset();
   applyDateLimits(dialog);
-  date.value = startDate;
+  date.min = todayStr(); // new assignments can only be due today or later
+  date.value = startDate && startDate >= todayStr() ? startDate : '';
   // Hide a quick-date button if it would land outside the allowed dates
   chips.forEach((chip) => { chip.hidden = !inDateRange(addDays(todayStr(), Number(chip.dataset.offset))); });
   syncChips();

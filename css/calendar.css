@@ -206,3 +206,5 @@
 /* Days outside the allowed date range (before this year or after next year) */
 .cal-day.is-out-of-range { opacity: 0.4; cursor: default; background: var(--surface-2); }
 .cal-arrow:disabled { opacity: 0.3; cursor: not-allowed; background: none; }
+.day-add[hidden] { display: none; }
+.day-past-note { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 14px; color: var(--text-muted); }
