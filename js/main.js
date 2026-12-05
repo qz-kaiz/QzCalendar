@@ -5,11 +5,13 @@ import { addTask } from './tasks.js';
 import { initTheme } from './ui/theme.js';
 import { initSidebar, renderSidebar, getActiveView } from './ui/sidebar.js';
 import { initClassDialog } from './ui/classDialog.js';
+import { initTaskPanel } from './ui/taskPanel.js';
 import { render, setView } from './ui/taskList.js';
 
 initTheme();
 initSidebar((view) => setView(view));
 initClassDialog();
+initTaskPanel();
 
 // Quick add: type a title, optionally pick a date, press Enter
 const form = document.getElementById('quick-add');

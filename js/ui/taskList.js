@@ -4,6 +4,9 @@ import { getData, update } from '../store.js';
 import { tasksForView, groupByDue, toggleComplete, deleteTask, restoreTask, isOverdue } from '../tasks.js';
 import { friendlyDate, friendlyTime, daysFromToday } from '../dates.js';
 import { showToast } from './toast.js';
+import { openTaskPanel } from './taskPanel.js';
+
+const TYPE_LABELS = { homework: '📝 Homework', test: '🎯 Test', quiz: '❓ Quiz', project: '🛠️ Project', reading: '📖 Reading' };
 
 const area = document.getElementById('task-area');
 let currentView = 'all';
@@ -102,18 +105,27 @@ function taskCard(task) {
   check.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
   check.addEventListener('click', () => completeWithAnimation(li, task));
 
-  // Title + details line
-  const body = document.createElement('div');
+  // Title + details line. The whole area is a button that opens the details panel.
+  const body = document.createElement('button');
   body.className = 'task-body';
-  const title = document.createElement('div');
+  body.setAttribute('aria-label', `Open details for "${task.title}"`);
+  const title = document.createElement('span');
   title.className = 'task-title';
   title.textContent = task.title;
-  const meta = document.createElement('div');
+  const meta = document.createElement('span');
   meta.className = 'task-meta';
   if (cls) meta.append(chip(cls.name, 'chip-class'));
   if (task.dueDate) meta.append(dueChip(task));
+  if (task.type !== 'homework') meta.append(chip(TYPE_LABELS[task.type], `chip-type chip-${task.type}`));
   if (task.priority === 'high') meta.append(chip('High priority', 'chip-high'));
+  if (task.estimateMin) meta.append(chip(`⏱ ${formatMinutes(task.estimateMin)}`, 'chip-plain'));
+  if (task.subtasks.length) {
+    const done = task.subtasks.filter((s) => s.done).length;
+    meta.append(chip(`☑ ${done}/${task.subtasks.length}`, 'chip-plain'));
+  }
+  if (task.notes.trim()) meta.append(chip('🗒 Notes', 'chip-plain'));
   body.append(title, meta);
+  body.addEventListener('click', () => openTaskPanel(task.id));
 
   // Delete button
   const del = document.createElement('button');
@@ -125,6 +137,13 @@ function taskCard(task) {
 
   li.append(check, body, del);
   return li;
+}
+
+function formatMinutes(min) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 function chip(text, extraClass) {

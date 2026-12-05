@@ -80,6 +80,87 @@
     </main>
   </div>
 
+  <dialog class="panel" id="task-panel" aria-labelledby="panel-heading">
+    <form class="panel-form" id="task-form" autocomplete="off">
+      <div class="panel-header">
+        <h2 id="panel-heading" class="visually-hidden">Assignment details</h2>
+        <button type="button" class="icon-btn" id="panel-delete" aria-label="Delete assignment" title="Delete">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-close aria-label="Close" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="visually-hidden" for="f-title">Title</label>
+      <textarea id="f-title" class="title-input" rows="1" maxlength="200" placeholder="Assignment title" required></textarea>
+
+      <div class="field-grid">
+        <label class="field">
+          <span class="field-label">Class</span>
+          <select id="f-class"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">Type</span>
+          <select id="f-type">
+            <option value="homework">📝 Homework</option>
+            <option value="test">🎯 Test</option>
+            <option value="quiz">❓ Quiz</option>
+            <option value="project">🛠️ Project</option>
+            <option value="reading">📖 Reading</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Due date</span>
+          <input id="f-date" type="date">
+        </label>
+        <label class="field">
+          <span class="field-label">Due time <span class="optional">(optional)</span></span>
+          <input id="f-time" type="time">
+        </label>
+        <label class="field">
+          <span class="field-label">Estimated time</span>
+          <select id="f-estimate">
+            <option value="">Not set</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">1 hour</option>
+            <option value="90">1.5 hours</option>
+            <option value="120">2 hours</option>
+            <option value="180">3 hours</option>
+            <option value="240">4 hours</option>
+            <option value="360">6 hours</option>
+          </select>
+        </label>
+        <fieldset class="field">
+          <legend class="field-label">Priority</legend>
+          <div class="segmented" id="f-priority">
+            <label><input type="radio" name="priority" value="low"><span>Low</span></label>
+            <label><input type="radio" name="priority" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="priority" value="high"><span>High</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="subtasks-label">Checklist</span>
+        <ul class="subtasks" id="subtasks" aria-labelledby="subtasks-label"></ul>
+        <div class="subtask-add">
+          <label class="visually-hidden" for="subtask-input">Add a step</label>
+          <input id="subtask-input" type="text" maxlength="200" placeholder="+ Add a step (press Enter)">
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Notes</span>
+        <textarea id="f-notes" rows="5" placeholder="Page numbers, links, what the teacher said…"></textarea>
+      </label>
+
+      <p class="panel-footnote">Changes save automatically.</p>
+    </form>
+  </dialog>
+
   <dialog class="dialog" id="class-dialog" aria-labelledby="class-dialog-title">
     <div class="dialog-header">
       <h2 id="class-dialog-title">Manage classes</h2>
