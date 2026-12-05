@@ -4,6 +4,7 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Light theme */
+  color-scheme: light;
   --bg: #f7f7fb;
   --surface: #ffffff;
   --surface-2: #f1f1f7;
@@ -28,6 +29,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #13131c;
   --surface: #1c1c28;
   --surface-2: #252534;

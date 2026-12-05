@@ -54,7 +54,10 @@
   .brand { width: auto; }
   .brand-name { display: none; }
   .icon-btn.menu-btn { display: grid; }
-  .quick-add #qa-date { width: 44px; padding: 0 6px; }
+  /* On small screens the date box shrinks to just its calendar icon */
+  .quick-add #qa-date { width: 44px; padding: 0 12px; color: transparent; }
+  .quick-add #qa-date.has-value { color: transparent; }
+  .quick-add #qa-date::-webkit-datetime-edit { display: none; }
   .quick-add .btn { display: none; }
 
   .app { grid-template-columns: 1fr; }

@@ -425,3 +425,50 @@ input::placeholder { color: var(--text-muted); }
 .tool select:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .tool select.is-set { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
 .group-title .class-dot { width: 10px; height: 10px; }
+
+/* ---------- Settings ---------- */
+.settings-section { padding: 16px 0; border-top: 1px solid var(--border); }
+.settings-section h3 { font-size: 15px; margin-bottom: 8px; }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 8px 0; cursor: pointer;
+}
+/* Turn a checkbox into an on/off switch */
+input[role="switch"] {
+  appearance: none; flex-shrink: 0; margin: 0;
+  width: 44px; height: 26px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 40%, transparent);
+  position: relative; cursor: pointer;
+  transition: background-color var(--speed) var(--ease);
+}
+input[role="switch"]::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform var(--speed) var(--ease);
+}
+input[role="switch"]:checked { background: var(--accent); }
+input[role="switch"]:checked::after { transform: translateX(18px); }
+
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-secondary { background: var(--surface-2); color: var(--text); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--text)); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 88%, black); }
+[data-theme="dark"] .btn-danger { color: #1c1c28; }
+
+.import-confirm {
+  margin-top: 12px; padding: 14px; border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  animation: fade-up 200ms var(--ease) both;
+}
+.import-confirm p { margin: 0 0 10px; font-size: 14px; }
+.form-error { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--danger); }
+.dialog-hint.small { margin: 8px 0 0; font-size: 13px; }
+kbd {
+  display: inline-block; padding: 0 6px; border-radius: 4px;
+  border: 1px solid var(--border); border-bottom-width: 2px;
+  font: 600 12px/1.6 var(--font); background: var(--surface-2);
+}
+.class-dot[hidden] { display: none; }
+#qa-date.has-value { background: var(--accent-soft); color: var(--accent); }

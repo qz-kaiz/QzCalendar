@@ -39,6 +39,9 @@
       <button class="btn btn-primary" type="submit">Add</button>
     </form>
 
+    <button class="icon-btn" id="settings-btn" aria-label="Settings and backup" title="Settings and backup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
     <button class="icon-btn" id="theme-toggle" aria-label="Switch to dark mode">
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -194,6 +197,47 @@
 
       <p class="panel-footnote">Changes save automatically.</p>
     </form>
+  </dialog>
+
+  <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h2 id="settings-title">Settings</h2>
+      <button class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="settings-section">
+      <h3>Display</h3>
+      <label class="switch-row">
+        <span>Show completed assignments</span>
+        <input type="checkbox" id="set-show-completed" role="switch">
+      </label>
+      <label class="switch-row">
+        <span>Dark mode</span>
+        <input type="checkbox" id="set-dark" role="switch">
+      </label>
+    </section>
+
+    <section class="settings-section">
+      <h3>Backup</h3>
+      <p class="dialog-hint">Your assignments are saved only in this browser. If browser data gets cleared, they're gone, so download a backup file now and then.</p>
+      <div class="button-row">
+        <button class="btn btn-primary" id="export-btn">Download backup</button>
+        <button class="btn btn-secondary" id="import-btn">Restore from backup…</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+      <div class="import-confirm" id="import-confirm" hidden>
+        <p id="import-summary"></p>
+        <div class="button-row">
+          <button class="btn btn-danger" id="import-yes">Replace my data</button>
+          <button class="btn btn-secondary" id="import-no">Cancel</button>
+        </div>
+      </div>
+      <p class="form-error" id="import-error" role="alert" hidden></p>
+    </section>
+
+    <p class="dialog-hint small">Keyboard: press <kbd>N</kbd> to add an assignment, <kbd>Esc</kbd> to close a window.</p>
   </dialog>
 
   <dialog class="dialog" id="class-dialog" aria-labelledby="class-dialog-title">
