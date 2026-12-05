@@ -14,11 +14,11 @@ let currentView = 'all';
 let seenIds = null;
 
 const EMPTY_MESSAGES = {
-  all: ['🎉', 'Nothing to do yet', 'Type an assignment in the box at the top and press Enter.'],
+  all: ['🎉', 'Nothing to do yet', 'Click “Add assignment” at the top (or press N).'],
   today: ['☀️', 'Nothing due today', 'Enjoy it, or get ahead on something upcoming.'],
   upcoming: ['📅', 'Nothing upcoming', 'Assignments with a future due date show up here.'],
   overdue: ['✅', 'Nothing overdue', "You're all caught up. Nice work!"],
-  class: ['📚', 'No assignments for this class', 'Add one with the box at the top.'],
+  class: ['📚', 'No assignments for this class', 'Click “Add assignment” at the top to add one.'],
   filtered: ['🔍', 'No matches', 'No assignments match these filters. Try clearing them.'],
 };
 

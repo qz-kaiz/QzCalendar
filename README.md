@@ -36,7 +36,7 @@ You need Live Server (or any local web server) because the app uses JavaScript m
 
 ## Features so far (Phase 1)
 
-- Quick add: type a title, optionally pick a date, press Enter (or press **N** first to jump to the box)
+- Add: click the big **Add assignment** button (or press **N**) to open a pop-up with title, due date, class and type
 - Assignments grouped by Overdue, Today, Tomorrow, Next 7 days, Later
 - Click an assignment for details: class, type, due time, priority, estimated time, checklist, notes
 - Classes with colors, shown as a stripe on each assignment
