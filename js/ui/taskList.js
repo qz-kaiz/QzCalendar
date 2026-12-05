@@ -1,7 +1,7 @@
 // taskList.js: draws the list of assignments in the main area.
 
 import { getData, update } from '../store.js';
-import { tasksForView, groupByDue, toggleComplete, deleteTask, restoreTask, isOverdue } from '../tasks.js';
+import { tasksForView, groupTasks, applyFilters, toggleComplete, deleteTask, restoreTask, isOverdue } from '../tasks.js';
 import { friendlyDate, friendlyTime, daysFromToday } from '../dates.js';
 import { showToast } from './toast.js';
 import { openTaskPanel } from './taskPanel.js';
@@ -19,7 +19,22 @@ const EMPTY_MESSAGES = {
   upcoming: ['📅', 'Nothing upcoming', 'Assignments with a future due date show up here.'],
   overdue: ['✅', 'Nothing overdue', "You're all caught up. Nice work!"],
   class: ['📚', 'No assignments for this class', 'Add one with the box at the top.'],
+  filtered: ['🔍', 'No matches', 'No assignments match these filters. Try clearing them.'],
 };
+
+const sortSelect = document.getElementById('sort-by');
+const typeSelect = document.getElementById('filter-type');
+const prioritySelect = document.getElementById('filter-priority');
+const clearBtn = document.getElementById('clear-filters');
+const summary = document.getElementById('summary');
+
+sortSelect.addEventListener('change', () => update((d) => { d.settings.sortBy = sortSelect.value; }));
+typeSelect.addEventListener('change', () => update((d) => { d.settings.filterType = typeSelect.value; }));
+prioritySelect.addEventListener('change', () => update((d) => { d.settings.filterPriority = prioritySelect.value; }));
+clearBtn.addEventListener('click', () => {
+  update((d) => { d.settings.filterType = ''; d.settings.filterPriority = ''; });
+  sortSelect.focus();
+});
 
 export function setView(view) {
   currentView = view;
@@ -28,7 +43,16 @@ export function setView(view) {
 
 export function render() {
   const { settings } = getData();
-  const tasks = tasksForView(currentView);
+  const filtersOn = Boolean(settings.filterType || settings.filterPriority);
+  sortSelect.value = settings.sortBy;
+  typeSelect.value = settings.filterType;
+  prioritySelect.value = settings.filterPriority;
+  typeSelect.classList.toggle('is-set', Boolean(settings.filterType));
+  prioritySelect.classList.toggle('is-set', Boolean(settings.filterPriority));
+  clearBtn.hidden = !filtersOn;
+  renderSummary();
+
+  const tasks = applyFilters(tasksForView(currentView), settings);
   const open = tasks.filter((t) => !t.completed);
   const done = tasks.filter((t) => t.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
 
@@ -38,16 +62,21 @@ export function render() {
   area.replaceChildren();
 
   if (!open.length) {
-    area.append(emptyState(currentView.startsWith('class:') ? 'class' : currentView, done.length > 0));
+    const kind = filtersOn ? 'filtered' : currentView.startsWith('class:') ? 'class' : currentView;
+    area.append(emptyState(kind, done.length > 0));
   }
 
-  for (const group of groupByDue(open)) {
+  for (const group of groupTasks(open, settings.sortBy)) {
     const section = document.createElement('section');
     section.className = `task-group group-${group.key}`;
     const heading = document.createElement('h2');
     heading.className = 'group-title';
-    heading.innerHTML = `<span></span><span class="group-count">${group.tasks.length}</span>`;
-    heading.firstChild.textContent = group.label;
+    heading.innerHTML = `<span class="class-dot" hidden></span><span></span><span class="group-count">${group.tasks.length}</span>`;
+    heading.children[1].textContent = group.label;
+    if (group.color) {
+      heading.firstChild.hidden = false;
+      heading.firstChild.style.background = group.color;
+    }
     const list = document.createElement('ul');
     list.className = 'task-list';
     group.tasks.forEach((t) => list.append(taskCard(t)));
@@ -72,6 +101,19 @@ export function render() {
     }
     area.append(section);
   }
+}
+
+/** One friendly line under the title, like "1 overdue · 2 due today". */
+function renderSummary() {
+  const open = getData().tasks.filter((t) => !t.completed && t.dueDate);
+  const overdue = open.filter((t) => daysFromToday(t.dueDate) < 0).length;
+  const today = open.filter((t) => daysFromToday(t.dueDate) === 0).length;
+  const tomorrow = open.filter((t) => daysFromToday(t.dueDate) === 1).length;
+  const parts = [];
+  if (overdue) parts.push(`<span class="sum-overdue">${overdue} overdue</span>`);
+  if (today) parts.push(`<span class="sum-soon">${today} due today</span>`);
+  if (tomorrow) parts.push(`${tomorrow} due tomorrow`);
+  summary.innerHTML = parts.length ? parts.join(' · ') : 'Nothing due today or tomorrow 🎉';
 }
 
 function emptyState(kind, hasDone) {

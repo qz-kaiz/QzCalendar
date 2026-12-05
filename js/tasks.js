@@ -84,8 +84,37 @@ export function sortByDue(a, b) {
   const at = a.dueTime || '99:99';
   const bt = b.dueTime || '99:99';
   if (at !== bt) return at < bt ? -1 : 1;
-  const rank = { high: 0, normal: 1, low: 2 };
-  return rank[a.priority] - rank[b.priority];
+  return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+}
+
+const PRIORITY_RANK = { high: 0, normal: 1, low: 2 };
+const TYPE_ORDER = ['test', 'quiz', 'project', 'homework', 'reading'];
+const TYPE_NAMES = { homework: '📝 Homework', test: '🎯 Tests', quiz: '❓ Quizzes', project: '🛠️ Projects', reading: '📖 Reading' };
+
+/** Put tasks into labeled groups based on the chosen sort. Inside each group, earliest due first. */
+export function groupTasks(tasks, sortBy, classes = getData().classes) {
+  if (sortBy === 'priority') {
+    return ['high', 'normal', 'low']
+      .map((p) => ({ key: `p-${p}`, label: `${p[0].toUpperCase() + p.slice(1)} priority`, tasks: tasks.filter((t) => t.priority === p).sort(sortByDue) }))
+      .filter((g) => g.tasks.length);
+  }
+  if (sortBy === 'class') {
+    const groups = classes.map((c) => ({ key: `c-${c.id}`, label: c.name, color: c.color, tasks: tasks.filter((t) => t.classId === c.id).sort(sortByDue) }));
+    const ids = new Set(classes.map((c) => c.id));
+    groups.push({ key: 'c-none', label: 'No class', tasks: tasks.filter((t) => !ids.has(t.classId)).sort(sortByDue) });
+    return groups.filter((g) => g.tasks.length);
+  }
+  if (sortBy === 'type') {
+    return TYPE_ORDER
+      .map((type) => ({ key: `t-${type}`, label: TYPE_NAMES[type], tasks: tasks.filter((t) => t.type === type).sort(sortByDue) }))
+      .filter((g) => g.tasks.length);
+  }
+  return groupByDue(tasks);
+}
+
+/** Apply the Type and Priority filters. */
+export function applyFilters(tasks, { filterType, filterPriority }) {
+  return tasks.filter((t) => (!filterType || t.type === filterType) && (!filterPriority || t.priority === filterPriority));
 }
 
 /** Put tasks into labeled groups: Overdue, Today, Tomorrow, This week, Later, No due date. */

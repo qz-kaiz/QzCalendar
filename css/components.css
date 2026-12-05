@@ -402,3 +402,26 @@ input::placeholder { color: var(--text-muted); }
   .field-grid { grid-template-columns: 1fr; }
   .panel-form { padding: 12px 16px 32px; }
 }
+
+/* ---------- Summary line and sort/filter toolbar ---------- */
+.summary { margin: 4px 0 0; font-size: 15px; color: var(--text-muted); }
+.sum-overdue { color: var(--danger); font-weight: 600; }
+.sum-soon { color: var(--warning); font-weight: 600; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  margin: -8px 0 24px;
+}
+.tool { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-muted); }
+.tool select {
+  height: 34px; padding: 0 28px 0 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text);
+  appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d9f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 14px;
+  transition: border-color var(--speed), background-color var(--speed);
+}
+.tool select:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.tool select.is-set { border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); }
+.group-title .class-dot { width: 10px; height: 10px; }

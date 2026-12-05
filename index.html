@@ -68,7 +68,42 @@
 
     <main class="main" id="main" tabindex="-1">
       <div class="main-header">
-        <h1 id="view-title">All tasks</h1>
+        <div>
+          <h1 id="view-title">All tasks</h1>
+          <p class="summary" id="summary" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="toolbar" role="group" aria-label="Sort and filter">
+        <label class="tool">
+          <span>Sort by</span>
+          <select id="sort-by">
+            <option value="due">Due date</option>
+            <option value="priority">Priority</option>
+            <option value="class">Class</option>
+            <option value="type">Type</option>
+          </select>
+        </label>
+        <label class="tool">
+          <span>Type</span>
+          <select id="filter-type">
+            <option value="">All</option>
+            <option value="homework">📝 Homework</option>
+            <option value="test">🎯 Test</option>
+            <option value="quiz">❓ Quiz</option>
+            <option value="project">🛠️ Project</option>
+            <option value="reading">📖 Reading</option>
+          </select>
+        </label>
+        <label class="tool">
+          <span>Priority</span>
+          <select id="filter-priority">
+            <option value="">All</option>
+            <option value="high">High</option>
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <button class="text-btn" id="clear-filters" hidden>Clear filters</button>
       </div>
       <div id="task-area">
         <div class="empty-state">

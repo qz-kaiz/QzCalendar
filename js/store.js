@@ -7,7 +7,7 @@ const STORAGE_KEY = 'qz-data';
 const VERSION = 1;
 
 function emptyData() {
-  return { version: VERSION, tasks: [], classes: [], settings: { showCompleted: false } };
+  return { version: VERSION, tasks: [], classes: [], settings: { showCompleted: false, sortBy: 'due', filterType: '', filterPriority: '' } };
 }
 
 let data = load();
