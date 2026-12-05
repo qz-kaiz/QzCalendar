@@ -303,6 +303,16 @@
       </label>
     </section>
 
+    <section class="settings-section" id="canvas-settings">
+      <h3>Canvas</h3>
+      <p class="dialog-hint">Import your assignments from Canvas. Download your calendar file from Canvas, then upload it here. Uploading again later updates everything without making copies.</p>
+      <div class="button-row">
+        <button class="btn btn-primary" id="canvas-upload-btn">Upload Canvas .ics file…</button>
+        <input type="file" id="canvas-file" accept=".ics,text/calendar" hidden>
+      </div>
+      <p class="canvas-status" id="canvas-status" aria-live="polite"></p>
+    </section>
+
     <section class="settings-section">
       <h3>Backup</h3>
       <p class="dialog-hint">Your assignments are saved only in this browser. If browser data gets cleared, they're gone, so download a backup file now and then.</p>

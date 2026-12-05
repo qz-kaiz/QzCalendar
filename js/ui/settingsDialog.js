@@ -4,6 +4,7 @@ import { getData, update, exportJSON, parseBackup, replaceAll } from '../store.j
 import { toDateStr } from '../dates.js';
 import { setTheme } from './theme.js';
 import { showToast } from './toast.js';
+import { importCanvasICS } from '../canvas/canvasImport.js';
 
 const dialog = document.getElementById('settings-dialog');
 const showCompleted = document.getElementById('set-show-completed');
@@ -35,11 +36,48 @@ export function initSettingsDialog() {
     showToast(`Restored ${n} assignment${n === 1 ? '' : 's'} from backup`);
   });
   document.getElementById('import-no').addEventListener('click', resetImport);
+
+  // Canvas: upload an .ics file
+  const canvasFile = document.getElementById('canvas-file');
+  document.getElementById('canvas-upload-btn').addEventListener('click', () => canvasFile.click());
+  canvasFile.addEventListener('change', async () => {
+    const file = canvasFile.files[0];
+    canvasFile.value = '';
+    if (!file) return;
+    try {
+      const result = importCanvasICS(await file.text());
+      showToast(describeImport(result));
+    } catch (err) {
+      showToast(err.message);
+    }
+    renderCanvasStatus();
+  });
+}
+
+/** "Imported 12 new assignments and 3 classes from Canvas" */
+export function describeImport({ added, updated, removed, classesAdded, total }) {
+  if (!total) return 'No assignments found in that Canvas file.';
+  const parts = [];
+  if (added) parts.push(`${added} new assignment${added === 1 ? '' : 's'}`);
+  if (classesAdded) parts.push(`${classesAdded} new class${classesAdded === 1 ? '' : 'es'}`);
+  if (updated) parts.push(`${updated} updated`);
+  if (removed) parts.push(`${removed} removed from Canvas`);
+  return parts.length ? `Canvas: ${parts.join(', ')}` : 'Canvas: everything is already up to date';
+}
+
+function renderCanvasStatus() {
+  const { settings, tasks } = getData();
+  const el = document.getElementById('canvas-status');
+  const count = tasks.filter((t) => t.source === 'canvas' && !t.removedAt).length;
+  if (!settings.canvasLastSync) { el.textContent = ''; return; }
+  const when = new Date(settings.canvasLastSync).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  el.textContent = `${count} assignment${count === 1 ? '' : 's'} from Canvas · last updated ${when}`;
 }
 
 function open() {
   showCompleted.checked = getData().settings.showCompleted;
   dark.checked = document.documentElement.dataset.theme === 'dark';
+  renderCanvasStatus();
   dialog.showModal();
 }
 

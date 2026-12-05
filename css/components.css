@@ -522,3 +522,5 @@ kbd {
 @media (max-width: 500px) {
   .dialog-actions .btn { flex: 1; }
 }
+.canvas-status { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); }
+.canvas-status:empty { display: none; }

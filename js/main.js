@@ -11,8 +11,10 @@ import { renderCalendar, initCalendarKeys, goToToday } from './ui/calendar.js';
 import { initTabs, applyTab, selectTab, currentTab } from './ui/tabs.js';
 import { initDayPanel, renderDayPanel, isDayPanelOpen } from './ui/dayPanel.js';
 import { initAddDialog, openAddDialog } from './ui/addDialog.js';
+import { cleanUpRemovedTasks } from './canvas/canvasImport.js';
 
 initTheme();
+cleanUpRemovedTasks(); // delete Canvas tasks that were removed more than 3 days ago
 initSidebar((view) => {
   setView(view);
   // Today / Upcoming / Overdue are list views, so clicking them switches to the List

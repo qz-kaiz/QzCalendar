@@ -27,10 +27,19 @@ export function addTask(fields) {
   return task;
 }
 
+// Fields that Canvas fills in. When you change one on a Canvas task, Canvas stops overwriting it.
+export const CANVAS_FIELDS = ['title', 'dueDate', 'dueTime', 'classId', 'type'];
+
 export function editTask(id, changes) {
   update((d) => {
     const task = d.tasks.find((t) => t.id === id);
-    if (task) Object.assign(task, changes, { updatedAt: new Date().toISOString() });
+    if (!task) return;
+    if (task.source === 'canvas') {
+      const edited = new Set(task.editedFields || []);
+      Object.keys(changes).forEach((k) => { if (CANVAS_FIELDS.includes(k)) edited.add(k); });
+      task.editedFields = [...edited];
+    }
+    Object.assign(task, changes, { updatedAt: new Date().toISOString() });
   });
 }
 
