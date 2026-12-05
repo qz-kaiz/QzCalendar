@@ -1,0 +1,58 @@
+// store.js: the ONLY file that reads or writes saved data.
+// Everything else asks the store for data and tells it about changes.
+// Keeping storage in one place means a sync feature could be added later
+// by changing just this file.
+
+const STORAGE_KEY = 'qz-data';
+const VERSION = 1;
+
+function emptyData() {
+  return { version: VERSION, tasks: [], classes: [], settings: { showCompleted: false } };
+}
+
+let data = load();
+const listeners = new Set();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyData();
+    const parsed = JSON.parse(raw);
+    return { ...emptyData(), ...parsed, settings: { ...emptyData().settings, ...parsed.settings } };
+  } catch (err) {
+    console.error('Could not read saved data, starting fresh.', err);
+    return emptyData();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+/** Read the current data. Treat it as read-only; use update() to change it. */
+export function getData() {
+  return data;
+}
+
+/**
+ * Change the data. Pass a function that edits a draft copy.
+ * Example: update(d => { d.tasks.push(newTask); })
+ */
+export function update(change) {
+  const draft = structuredClone(data);
+  change(draft);
+  data = draft;
+  save();
+  listeners.forEach((fn) => fn(data));
+}
+
+/** Run a function every time the data changes. */
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** Make a unique id for a new task or class. */
+export function newId() {
+  return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}

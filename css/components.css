@@ -83,3 +83,136 @@ input::placeholder { color: var(--text-muted); }
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ---------- Task groups and cards ---------- */
+.task-group { margin-bottom: 28px; }
+.group-title {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px 4px;
+  font-size: 14px; font-weight: 700; color: var(--text-muted);
+}
+.group-overdue .group-title { color: var(--danger); }
+.group-count {
+  padding: 0 8px; border-radius: 999px;
+  font-size: 12px; background: var(--surface-2); color: var(--text-muted);
+}
+
+.task-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.task-card {
+  --class-color: var(--border);
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 12px 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 300ms var(--ease), opacity 300ms var(--ease), border-color var(--speed) var(--ease);
+}
+/* Colored stripe on the left = the class color */
+.task-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--class-color);
+}
+.task-card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.task-card.is-overdue { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+.task-card.is-new { animation: card-in 350ms var(--ease) both; }
+.task-card.is-leaving { opacity: 0; transform: translateX(24px) scale(0.98); }
+
+.task-body { flex: 1; min-width: 0; }
+.task-title { font-weight: 600; overflow-wrap: anywhere; transition: color var(--speed); }
+.task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.task-meta:empty { display: none; }
+
+.is-done .task-title { color: var(--text-muted); text-decoration: line-through; }
+.is-done { box-shadow: none; background: transparent; }
+
+/* The round check button */
+.check {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 26px; height: 26px; padding: 0;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 60%, transparent);
+  border-radius: 50%; background: transparent;
+  transition: border-color var(--speed), background-color var(--speed), transform 150ms var(--ease);
+}
+.check svg {
+  width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 20; stroke-dashoffset: 20;
+  transition: stroke-dashoffset 300ms var(--ease) 80ms;
+}
+.check:hover { border-color: var(--success); }
+.check:hover svg { stroke: var(--success); stroke-dashoffset: 0; opacity: 0.5; }
+.check:active { transform: scale(0.88); }
+.is-done .check, .is-completing .check { background: var(--success); border-color: var(--success); }
+.is-done .check svg, .is-completing .check svg { stroke: #fff; stroke-dashoffset: 0; opacity: 1; }
+.is-completing .check { animation: pop 400ms var(--ease); }
+.is-completing .task-title { color: var(--text-muted); }
+
+.task-delete { opacity: 0; width: 36px; height: 36px; }
+.task-delete svg { width: 18px; height: 18px; }
+.task-card:hover .task-delete, .task-delete:focus-visible { opacity: 1; }
+.task-delete:hover { color: var(--danger); background: var(--danger-soft); }
+@media (hover: none) { .task-delete { opacity: 1; } }
+
+/* Small labels under the title */
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: var(--surface-2); color: var(--text-muted);
+}
+.chip-class { background: color-mix(in srgb, var(--class-color) 18%, transparent); color: var(--text); }
+.chip-soon { background: var(--warning-soft); color: var(--warning); }
+.chip-overdue { background: var(--danger-soft); color: var(--danger); }
+.chip-high { background: var(--danger-soft); color: var(--danger); }
+
+/* "Completed" fold-out */
+.done-toggle {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 10px; padding: 6px 8px 6px 4px;
+  border: none; background: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700; color: var(--text-muted);
+}
+.done-toggle:hover { background: var(--surface-2); }
+.done-toggle svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--speed) var(--ease);
+}
+.done-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.group-done .task-list { animation: fade-up 250ms var(--ease) both; }
+
+/* ---------- Toasts ---------- */
+.toast-region {
+  position: fixed; left: 50%; bottom: 24px; z-index: 50;
+  transform: translateX(-50%);
+  display: grid; gap: 8px; justify-items: center;
+}
+.toast {
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 12px 10px 18px; border-radius: var(--radius);
+  background: var(--text); color: var(--bg);
+  box-shadow: var(--shadow);
+  animation: fade-up 250ms var(--ease) both;
+  transition: opacity 200ms, transform 200ms;
+}
+.toast.is-leaving { opacity: 0; transform: translateY(8px); }
+.toast-action {
+  border: none; background: none; padding: 4px 10px; border-radius: 6px;
+  font-weight: 700; color: var(--accent-soft);
+}
+.toast-action:hover { background: rgb(255 255 255 / 0.12); }
+[data-theme="dark"] .toast-action { color: #4040c0; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}

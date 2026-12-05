@@ -1,0 +1,112 @@
+// tasks.js: everything you can do to an assignment (add, edit, complete, delete)
+// plus helpers that decide which tasks belong in which view.
+
+import { getData, update, newId } from './store.js';
+import { daysFromToday } from './dates.js';
+
+export function addTask(fields) {
+  const now = new Date().toISOString();
+  const task = {
+    id: newId(),
+    title: fields.title.trim(),
+    dueDate: fields.dueDate || null, // "YYYY-MM-DD"
+    dueTime: fields.dueTime || null, // "HH:MM"
+    classId: fields.classId || null,
+    type: fields.type || 'homework',
+    priority: fields.priority || 'normal', // low | normal | high
+    estimateMin: fields.estimateMin || null,
+    notes: fields.notes || '',
+    subtasks: fields.subtasks || [],
+    completed: false,
+    completedAt: null,
+    source: 'manual',
+    createdAt: now,
+    updatedAt: now,
+  };
+  update((d) => { d.tasks.push(task); });
+  return task;
+}
+
+export function editTask(id, changes) {
+  update((d) => {
+    const task = d.tasks.find((t) => t.id === id);
+    if (task) Object.assign(task, changes, { updatedAt: new Date().toISOString() });
+  });
+}
+
+export function toggleComplete(id) {
+  const task = getData().tasks.find((t) => t.id === id);
+  if (!task) return;
+  editTask(id, { completed: !task.completed, completedAt: task.completed ? null : new Date().toISOString() });
+}
+
+export function deleteTask(id) {
+  update((d) => { d.tasks = d.tasks.filter((t) => t.id !== id); });
+}
+
+export function restoreTask(task) {
+  update((d) => { d.tasks.push(task); });
+}
+
+// ----- Views -----
+
+export function isOverdue(task) {
+  return !task.completed && task.dueDate && daysFromToday(task.dueDate) < 0;
+}
+
+const VIEW_FILTERS = {
+  all: () => true,
+  // Due today, plus anything overdue that still needs doing
+  today: (t) => t.dueDate && (daysFromToday(t.dueDate) === 0 || isOverdue(t)),
+  upcoming: (t) => t.dueDate && daysFromToday(t.dueDate) > 0,
+  overdue: (t) => isOverdue(t),
+};
+
+export function tasksForView(view, tasks = getData().tasks) {
+  if (view.startsWith('class:')) {
+    const classId = view.slice(6);
+    return tasks.filter((t) => t.classId === classId);
+  }
+  return tasks.filter(VIEW_FILTERS[view] || VIEW_FILTERS.all);
+}
+
+export function countForView(view) {
+  return tasksForView(view).filter((t) => !t.completed).length;
+}
+
+/** Sort: earliest due first, then by time, then high priority first; no date goes last. */
+export function sortByDue(a, b) {
+  if (a.dueDate !== b.dueDate) {
+    if (!a.dueDate) return 1;
+    if (!b.dueDate) return -1;
+    return a.dueDate < b.dueDate ? -1 : 1;
+  }
+  const at = a.dueTime || '99:99';
+  const bt = b.dueTime || '99:99';
+  if (at !== bt) return at < bt ? -1 : 1;
+  const rank = { high: 0, normal: 1, low: 2 };
+  return rank[a.priority] - rank[b.priority];
+}
+
+/** Put tasks into labeled groups: Overdue, Today, Tomorrow, This week, Later, No due date. */
+export function groupByDue(tasks) {
+  const groups = [
+    { key: 'overdue', label: 'Overdue', tasks: [] },
+    { key: 'today', label: 'Today', tasks: [] },
+    { key: 'tomorrow', label: 'Tomorrow', tasks: [] },
+    { key: 'week', label: 'Next 7 days', tasks: [] },
+    { key: 'later', label: 'Later', tasks: [] },
+    { key: 'none', label: 'No due date', tasks: [] },
+  ];
+  const byKey = Object.fromEntries(groups.map((g) => [g.key, g]));
+  for (const task of [...tasks].sort(sortByDue)) {
+    if (!task.dueDate) { byKey.none.tasks.push(task); continue; }
+    const diff = daysFromToday(task.dueDate);
+    if (diff < 0) byKey.overdue.tasks.push(task);
+    else if (diff === 0) byKey.today.tasks.push(task);
+    else if (diff === 1) byKey.tomorrow.tasks.push(task);
+    else if (diff < 7) byKey.week.tasks.push(task);
+    else byKey.later.tasks.push(task);
+  }
+  return groups.filter((g) => g.tasks.length);
+}

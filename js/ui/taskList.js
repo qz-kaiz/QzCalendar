@@ -1,0 +1,171 @@
+// taskList.js: draws the list of assignments in the main area.
+
+import { getData, update } from '../store.js';
+import { tasksForView, groupByDue, toggleComplete, deleteTask, restoreTask, isOverdue } from '../tasks.js';
+import { friendlyDate, friendlyTime, daysFromToday } from '../dates.js';
+import { showToast } from './toast.js';
+
+const area = document.getElementById('task-area');
+let currentView = 'all';
+let justAddedId = null;
+
+/** Call before the next render to give a new task a gentle entrance. */
+export function markJustAdded(id) {
+  justAddedId = id;
+}
+
+const EMPTY_MESSAGES = {
+  all: ['🎉', 'Nothing to do yet', 'Type an assignment in the box at the top and press Enter.'],
+  today: ['☀️', 'Nothing due today', 'Enjoy it, or get ahead on something upcoming.'],
+  upcoming: ['📅', 'Nothing upcoming', 'Assignments with a future due date show up here.'],
+  overdue: ['✅', 'Nothing overdue', "You're all caught up. Nice work!"],
+  class: ['📚', 'No assignments for this class', 'Add one with the box at the top.'],
+};
+
+export function setView(view) {
+  currentView = view;
+  render();
+}
+
+export function render() {
+  const { settings } = getData();
+  const tasks = tasksForView(currentView);
+  const open = tasks.filter((t) => !t.completed);
+  const done = tasks.filter((t) => t.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+
+  area.replaceChildren();
+
+  if (!open.length) {
+    area.append(emptyState(currentView.startsWith('class:') ? 'class' : currentView, done.length > 0));
+  }
+
+  for (const group of groupByDue(open)) {
+    const section = document.createElement('section');
+    section.className = `task-group group-${group.key}`;
+    const heading = document.createElement('h2');
+    heading.className = 'group-title';
+    heading.innerHTML = `<span></span><span class="group-count">${group.tasks.length}</span>`;
+    heading.firstChild.textContent = group.label;
+    const list = document.createElement('ul');
+    list.className = 'task-list';
+    group.tasks.forEach((t) => list.append(taskCard(t)));
+    section.append(heading, list);
+    area.append(section);
+  }
+
+  if (done.length) {
+    const section = document.createElement('section');
+    section.className = 'task-group group-done';
+    const toggle = document.createElement('button');
+    toggle.className = 'done-toggle';
+    toggle.setAttribute('aria-expanded', String(settings.showCompleted));
+    toggle.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Completed <span class="group-count">${done.length}</span>`;
+    toggle.addEventListener('click', () => update((d) => { d.settings.showCompleted = !d.settings.showCompleted; }));
+    section.append(toggle);
+    if (settings.showCompleted) {
+      const list = document.createElement('ul');
+      list.className = 'task-list';
+      done.forEach((t) => list.append(taskCard(t)));
+      section.append(list);
+    }
+    area.append(section);
+  }
+}
+
+function emptyState(kind, hasDone) {
+  const [emoji, title, text] = EMPTY_MESSAGES[kind];
+  const div = document.createElement('div');
+  div.className = 'empty-state';
+  div.innerHTML = `<div class="empty-emoji" aria-hidden="true">${emoji}</div><h2></h2><p></p>`;
+  div.querySelector('h2').textContent = hasDone && kind === 'all' ? 'All done!' : title;
+  div.querySelector('p').textContent = hasDone && kind === 'all' ? 'Every assignment is checked off.' : text;
+  return div;
+}
+
+function taskCard(task) {
+  const { classes } = getData();
+  const cls = classes.find((c) => c.id === task.classId);
+
+  const li = document.createElement('li');
+  li.className = 'task-card';
+  li.dataset.id = task.id;
+  if (task.completed) li.classList.add('is-done');
+  if (isOverdue(task)) li.classList.add('is-overdue');
+  if (cls) li.style.setProperty('--class-color', cls.color);
+  if (task.id === justAddedId) { li.classList.add('is-new'); justAddedId = null; }
+
+  // Check circle
+  const check = document.createElement('button');
+  check.className = 'check';
+  check.setAttribute('role', 'checkbox');
+  check.setAttribute('aria-checked', String(task.completed));
+  check.setAttribute('aria-label', `Mark "${task.title}" ${task.completed ? 'not done' : 'done'}`);
+  check.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+  check.addEventListener('click', () => completeWithAnimation(li, task));
+
+  // Title + details line
+  const body = document.createElement('div');
+  body.className = 'task-body';
+  const title = document.createElement('div');
+  title.className = 'task-title';
+  title.textContent = task.title;
+  const meta = document.createElement('div');
+  meta.className = 'task-meta';
+  if (cls) meta.append(chip(cls.name, 'chip-class'));
+  if (task.dueDate) meta.append(dueChip(task));
+  if (task.priority === 'high') meta.append(chip('High priority', 'chip-high'));
+  body.append(title, meta);
+
+  // Delete button
+  const del = document.createElement('button');
+  del.className = 'icon-btn task-delete';
+  del.setAttribute('aria-label', `Delete "${task.title}"`);
+  del.title = 'Delete';
+  del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  del.addEventListener('click', () => removeWithUndo(li, task));
+
+  li.append(check, body, del);
+  return li;
+}
+
+function chip(text, extraClass) {
+  const span = document.createElement('span');
+  span.className = `chip ${extraClass}`;
+  span.textContent = text;
+  return span;
+}
+
+function dueChip(task) {
+  let text = friendlyDate(task.dueDate);
+  if (task.dueTime) text += `, ${friendlyTime(task.dueTime)}`;
+  const diff = daysFromToday(task.dueDate);
+  let cls = 'chip-due';
+  if (!task.completed && diff < 0) cls += ' chip-overdue';
+  else if (!task.completed && diff <= 1) cls += ' chip-soon';
+  return chip(text, cls);
+}
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function completeWithAnimation(li, task) {
+  if (task.completed || reduceMotion()) { toggleComplete(task.id); return; }
+  // 1) pop the check mark, 2) slide the card away, 3) actually mark it done
+  li.classList.add('is-completing');
+  let done = false;
+  const finish = () => { if (!done) { done = true; toggleComplete(task.id); } };
+  setTimeout(() => {
+    li.classList.add('is-leaving');
+    setTimeout(finish, 300);
+  }, 450);
+}
+
+function removeWithUndo(li, task) {
+  const finish = () => {
+    deleteTask(task.id);
+    showToast(`Deleted "${task.title}"`, { actionLabel: 'Undo', onAction: () => restoreTask(task) });
+  };
+  if (reduceMotion()) return finish();
+  li.classList.add('is-leaving');
+  setTimeout(finish, 250);
+}
+
