@@ -202,3 +202,7 @@
   .cal-overdue-list { grid-template-columns: 1fr; }
   .cal-bar { font-size: 14px; padding: 7px 10px; }
 }
+
+/* Days outside the allowed date range (before this year or after next year) */
+.cal-day.is-out-of-range { opacity: 0.4; cursor: default; background: var(--surface-2); }
+.cal-arrow:disabled { opacity: 0.3; cursor: not-allowed; background: none; }

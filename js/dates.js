@@ -59,3 +59,23 @@ export function isWeekend(str) {
   const day = parseDateStr(str).getDay();
   return day === 0 || day === 6;
 }
+
+/**
+ * The range of dates the app allows: Jan 1 of this year to Dec 31 of next year.
+ * It moves forward by itself every New Year, so it never runs out.
+ */
+export function dateLimits() {
+  const y = new Date().getFullYear();
+  return { min: `${y}-01-01`, max: `${y + 1}-12-31` };
+}
+
+export function inDateRange(str) {
+  const { min, max } = dateLimits();
+  return str >= min && str <= max;
+}
+
+/** Put the allowed range on every date box, so the picker only shows those dates. */
+export function applyDateLimits(root = document) {
+  const { min, max } = dateLimits();
+  root.querySelectorAll('input[type="date"]').forEach((input) => { input.min = min; input.max = max; });
+}

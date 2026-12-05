@@ -5,7 +5,7 @@ import { getData, update } from '../store.js';
 import { applyFilters } from '../tasks.js';
 import { getActiveView, selectView } from './sidebar.js';
 import { CLASS_COLORS } from '../classes.js';
-import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime } from '../dates.js';
+import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime, dateLimits, inDateRange } from '../dates.js';
 import { openTaskPanel } from './taskPanel.js';
 import { openDayPanel } from './dayPanel.js';
 
@@ -23,12 +23,25 @@ let focusDate = todayStr();
 // Which way the next render should slide: 1 = forward (from the right), -1 = back, 0 = no slide
 let slideDir = 0;
 
-/** Move forward (+1) or back (-1) by one day, week or two weeks. */
+/** Can the calendar move one period forward (+1) or back (-1) without leaving the allowed dates? */
+function canShift(dir) {
+  const view = getData().settings.calView;
+  const step = VIEW_DAYS[view];
+  const next = addDays(anchor, dir * step);
+  const start = view === 'day' ? next : startOfWeek(next);
+  const end = addDays(start, step - 1);
+  const { min, max } = dateLimits();
+  return start <= max && end >= min;
+}
+
+/** Move forward (+1) or back (-1) by one day, week or two weeks. Returns false at the edge. */
 export function shiftPeriod(dir) {
+  if (!canShift(dir)) return false;
   const step = VIEW_DAYS[getData().settings.calView];
   anchor = addDays(anchor, dir * step);
   slideDir = dir;
   renderCalendar();
+  return true;
 }
 
 export function goToToday(focus = false) {
@@ -45,6 +58,7 @@ function moveFocus(days) {
   const view = getData().settings.calView;
   const { start, days: count } = visibleRange(view);
   const next = addDays(focusDate, days);
+  if (!inDateRange(next)) return; // stop at the edge of the allowed dates
   const end = addDays(start, count - 1);
   focusDate = next;
   if (next < start || next > end) {
@@ -72,13 +86,16 @@ export function initCalendarKeys() {
       const view = getData().settings.calView;
       // In Day view, up/down move one day too
       moveFocus(view === 'day' ? Math.sign(moves[e.key]) : moves[e.key]);
-    } else if ((e.key === 'Enter' || e.key === ' ') && e.target === cell) {
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target === cell && inDateRange(cell.dataset.date)) {
       e.preventDefault();
       openDayPanel(cell.dataset.date);
     } else if (e.key === 'PageDown' || e.key === 'PageUp') {
       e.preventDefault();
-      shiftPeriod(e.key === 'PageDown' ? 1 : -1);
-      focusDate = addDays(focusDate, (e.key === 'PageDown' ? 1 : -1) * VIEW_DAYS[getData().settings.calView]);
+      const dir = e.key === 'PageDown' ? 1 : -1;
+      if (!shiftPeriod(dir)) return;
+      const moved = addDays(focusDate, dir * VIEW_DAYS[getData().settings.calView]);
+      const { min, max } = dateLimits();
+      focusDate = moved < min ? min : moved > max ? max : moved;
       focusCell(focusDate);
     }
   });
@@ -159,7 +176,14 @@ export function renderCalendar() {
     <button class="icon-btn cal-arrow" data-fk="next" data-dir="1" aria-label="Next ${unit}" title="Next ${unit}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>`;
-  nav.querySelectorAll('.cal-arrow').forEach((b) => b.addEventListener('click', () => shiftPeriod(Number(b.dataset.dir))));
+  nav.querySelectorAll('.cal-arrow').forEach((b) => {
+    const dir = Number(b.dataset.dir);
+    if (!canShift(dir)) {
+      b.disabled = true;
+      b.title = dir > 0 ? 'The calendar ends here' : 'The calendar starts here';
+    }
+    b.addEventListener('click', () => shiftPeriod(dir));
+  });
   nav.querySelector('.cal-today').addEventListener('click', goToToday);
 
   const label = document.createElement('h2');
@@ -210,7 +234,9 @@ export function renderCalendar() {
 
   // Only one day is in the Tab order; arrow keys move between days
   const end = addDays(start, days - 1);
-  if (focusDate < start || focusDate > end) focusDate = today >= start && today <= end ? today : start;
+  if (focusDate < start || focusDate > end || !inDateRange(focusDate)) {
+    focusDate = today >= start && today <= end ? today : [...Array(days).keys()].map((i) => addDays(start, i)).find(inDateRange) || start;
+  }
   grid.querySelectorAll('.cal-day').forEach((c) => { c.tabIndex = c.dataset.date === focusDate ? 0 : -1; });
   // If the week scrolls sideways (medium screens), make sure today is in view
   if (grid.scrollWidth > grid.clientWidth) {
@@ -231,6 +257,8 @@ function dayCell(date, tasks, today, view) {
   if (isWeekend(date)) cell.classList.add('is-weekend');
   if (date === today) cell.classList.add('is-today');
   if (date < today) cell.classList.add('is-past');
+  const allowed = inDateRange(date);
+  if (!allowed) cell.classList.add('is-out-of-range');
 
   const head = document.createElement('div');
   head.className = 'cal-day-head';
@@ -248,7 +276,7 @@ function dayCell(date, tasks, today, view) {
   cell.append(list);
 
   // Click anywhere on the day (except a task bar) to open the day panel
-  cell.addEventListener('click', () => openDayPanel(date));
+  if (allowed) cell.addEventListener('click', () => openDayPanel(date));
 
   const full = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   cell.setAttribute('aria-label', `${full}${date === today ? ' (today)' : ''}, ${tasks.length} task${tasks.length === 1 ? '' : 's'}`);

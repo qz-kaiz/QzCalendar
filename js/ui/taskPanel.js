@@ -5,6 +5,7 @@ import { getData, newId } from '../store.js';
 import { editTask, deleteTask, restoreTask } from '../tasks.js';
 import { showToast } from './toast.js';
 import { openClassDialog } from './classDialog.js';
+import { applyDateLimits, inDateRange, dateLimits, parseDateStr } from '../dates.js';
 
 const panel = document.getElementById('task-panel');
 const form = document.getElementById('task-form');
@@ -51,7 +52,16 @@ export function initTaskPanel() {
     save({ classId: f.cls.value || null });
   });
   f.type.addEventListener('change', () => save({ type: f.type.value }));
-  f.date.addEventListener('change', () => save({ dueDate: f.date.value || null }));
+  f.date.addEventListener('change', () => {
+    if (f.date.value && !inDateRange(f.date.value)) {
+      const { min, max } = dateLimits();
+      const fmt = (d) => parseDateStr(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      showToast(`Pick a date between ${fmt(min)} and ${fmt(max)}`);
+      f.date.value = currentTask()?.dueDate || '';
+      return;
+    }
+    save({ dueDate: f.date.value || null });
+  });
   f.time.addEventListener('change', () => save({ dueTime: f.time.value || null }));
   f.estimate.addEventListener('change', () => save({ estimateMin: f.estimate.value ? Number(f.estimate.value) : null }));
   f.notes.addEventListener('input', () => save({ notes: f.notes.value }));
@@ -85,6 +95,7 @@ export function openTaskPanel(id) {
   returnFocusTo = document.activeElement;
 
   fillClassOptions();
+  applyDateLimits(panel);
   f.title.value = task.title;
   f.type.value = task.type;
   f.date.value = task.dueDate || '';

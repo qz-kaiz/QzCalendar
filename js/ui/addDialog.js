@@ -2,7 +2,7 @@
 
 import { getData } from '../store.js';
 import { addTask } from '../tasks.js';
-import { todayStr, addDays, friendlyDate } from '../dates.js';
+import { todayStr, addDays, friendlyDate, applyDateLimits, inDateRange } from '../dates.js';
 import { getActiveView } from './sidebar.js';
 import { showToast } from './toast.js';
 
@@ -42,7 +42,10 @@ export function initAddDialog() {
 /** Open the pop-up. Optionally start with a date already picked. */
 export function openAddDialog(startDate = '') {
   form.reset();
+  applyDateLimits(dialog);
   date.value = startDate;
+  // Hide a quick-date button if it would land outside the allowed dates
+  chips.forEach((chip) => { chip.hidden = !inDateRange(addDays(todayStr(), Number(chip.dataset.offset))); });
   syncChips();
 
   // Class list, starting on the class you're looking at (if any)
