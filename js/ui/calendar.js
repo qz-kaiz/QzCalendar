@@ -1,7 +1,7 @@
 // calendar.js: draws the calendar (Day, Week and 2-Week views).
 // It reads the same saved tasks as the list, so both always match.
 
-import { getData } from '../store.js';
+import { getData, update } from '../store.js';
 import { CLASS_COLORS } from '../classes.js';
 import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime } from '../dates.js';
 import { openTaskPanel } from './taskPanel.js';
@@ -12,6 +12,29 @@ const root = document.getElementById('calendar-view');
 let anchor = todayStr();
 
 const VIEW_DAYS = { day: 1, week: 7, '2week': 14 };
+const VIEW_NAMES = { day: 'Day', week: 'Week', '2week': '2 Weeks' };
+
+// Which way the next render should slide: 1 = forward (from the right), -1 = back, 0 = no slide
+let slideDir = 0;
+
+/** Move forward (+1) or back (-1) by one day, week or two weeks. */
+export function shiftPeriod(dir) {
+  const step = VIEW_DAYS[getData().settings.calView];
+  anchor = addDays(anchor, dir * step);
+  slideDir = dir;
+  renderCalendar();
+}
+
+export function goToToday() {
+  const before = anchor;
+  anchor = todayStr();
+  slideDir = anchor > before ? 1 : anchor < before ? -1 : 0;
+  renderCalendar();
+}
+
+export function setCalView(view) {
+  update((d) => { d.settings.calView = view; }); // the store redraws the calendar
+}
 
 /** The first and last day shown for the current view. */
 function visibleRange(view) {
@@ -52,20 +75,53 @@ export function renderCalendar() {
 
   root.replaceChildren();
 
-  // Header: range label
+  // Header: ‹ Today ›, the date range, and the Day / Week / 2 Weeks switch
   const header = document.createElement('div');
   header.className = 'cal-header';
+  const nav = document.createElement('div');
+  nav.className = 'cal-nav';
+  const isTodayVisible = today >= start && today <= addDays(start, days - 1);
+  const unit = { day: 'day', week: 'week', '2week': '2 weeks' }[view];
+  nav.innerHTML = `
+    <button class="icon-btn cal-arrow" data-dir="-1" aria-label="Previous ${unit}" title="Previous ${unit}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <button class="btn btn-secondary cal-today" ${isTodayVisible ? 'aria-pressed="true"' : ''} title="Jump to today (T)">Today</button>
+    <button class="icon-btn cal-arrow" data-dir="1" aria-label="Next ${unit}" title="Next ${unit}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>`;
+  nav.querySelectorAll('.cal-arrow').forEach((b) => b.addEventListener('click', () => shiftPeriod(Number(b.dataset.dir))));
+  nav.querySelector('.cal-today').addEventListener('click', goToToday);
+
   const label = document.createElement('h2');
   label.className = 'cal-range';
+  label.id = 'cal-range';
+  label.setAttribute('aria-live', 'polite');
   label.textContent = rangeLabel(start, days);
-  header.append(label);
+  nav.append(label);
+
+  const views = document.createElement('div');
+  views.className = 'segmented cal-views';
+  views.setAttribute('role', 'radiogroup');
+  views.setAttribute('aria-label', 'Calendar view');
+  for (const [key, name] of Object.entries(VIEW_NAMES)) {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="radio" name="cal-view" value="${key}"><span>${name}</span>`;
+    const input = l.querySelector('input');
+    input.checked = key === view;
+    input.addEventListener('change', () => setCalView(key));
+    views.append(l);
+  }
+  header.append(nav, views);
   root.append(header);
 
   // The grid: one or two rows of 7 days (or a single day)
   const grid = document.createElement('div');
   grid.className = `cal-grid view-${view}`;
   grid.setAttribute('role', 'grid');
-  grid.setAttribute('aria-label', label.textContent);
+  grid.setAttribute('aria-labelledby', 'cal-range');
+  if (slideDir) grid.classList.add(slideDir > 0 ? 'slide-next' : 'slide-prev');
+  slideDir = 0;
 
   const rows = view === '2week' ? 2 : 1;
   const perRow = view === 'day' ? 1 : 7;

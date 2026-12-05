@@ -5,7 +5,7 @@
 
 .cal-grid { display: grid; gap: 10px; }
 /* Weekdays get full width, Saturday and Sunday are narrower */
-.cal-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.65fr)); gap: 8px; }
+.cal-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.75fr)); gap: 8px; }
 .view-day .cal-row { grid-template-columns: 1fr; }
 
 .cal-day {
@@ -44,6 +44,20 @@
   transition: transform 120ms var(--ease), background-color var(--speed) var(--ease);
 }
 .cal-bar:hover { background: color-mix(in srgb, var(--bar-color) 32%, var(--surface)); transform: translateY(-1px); }
-.cal-bar-title { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cal-bar-title { font-weight: 600; overflow-wrap: break-word; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cal-bar-time { font-size: 11px; color: var(--text-muted); }
 .view-day .cal-bar { font-size: 15px; padding: 10px 14px; }
+
+/* Navigation: ‹ Today ›, range, and Day / Week / 2 Weeks */
+.cal-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cal-nav .cal-range { margin-left: 10px; }
+.cal-today { height: 38px; padding: 0 14px; }
+.cal-today[aria-pressed="true"] { color: var(--accent); }
+.cal-arrow svg { stroke-width: 2.5; }
+.cal-views { min-width: 260px; }
+
+/* Sliding between periods */
+.cal-grid.slide-next { animation: slide-next 320ms var(--ease) both; }
+.cal-grid.slide-prev { animation: slide-prev 320ms var(--ease) both; }
+@keyframes slide-next { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes slide-prev { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
