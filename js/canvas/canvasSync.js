@@ -38,7 +38,9 @@ async function viaHelper(helper, link) {
   try {
     res = await fetch(`${helper}?url=${encodeURIComponent(link)}`, { cache: 'no-store' });
   } catch {
-    throw new Error("Couldn't reach your Canvas helper. Check your internet, or test the helper in Settings → Canvas.");
+    // Most common cause: the deployment isn't set to "Who has access: Anyone", so Google
+    // answers with a sign-in page the browser isn't allowed to read. (Or a filter blocks Google Scripts.)
+    throw new Error('Couldn\u2019t reach your Canvas helper. In Apps Script, check Deploy \u2192 Manage deployments: "Execute as" must be Me and "Who has access" must be Anyone. Then try again.');
   }
   const text = await res.text();
   if (!res.ok || text.startsWith('ERROR:')) {
