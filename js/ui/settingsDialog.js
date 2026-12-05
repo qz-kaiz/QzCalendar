@@ -1,10 +1,11 @@
 // settingsDialog.js: display options and backup (download / restore) of all your data.
 
-import { getData, update, exportJSON, parseBackup, replaceAll } from '../store.js';
+import { getData, update, exportJSON, parseBackup, replaceAll, getCanvasLink } from '../store.js';
 import { toDateStr } from '../dates.js';
 import { setTheme } from './theme.js';
 import { showToast } from './toast.js';
-import { importCanvasICS } from '../canvas/canvasImport.js';
+import { connectWithLink, importFromFile, fillCanvasHelp, describeImport } from './canvasConnect.js';
+import { maskLink } from '../canvas/canvasSync.js';
 
 const dialog = document.getElementById('settings-dialog');
 const showCompleted = document.getElementById('set-show-completed');
@@ -37,41 +38,49 @@ export function initSettingsDialog() {
   });
   document.getElementById('import-no').addEventListener('click', resetImport);
 
-  // Canvas: upload an .ics file
+  // Canvas: paste a link, or upload an .ics file
+  fillCanvasHelp();
+  const canvasForm = document.getElementById('settings-canvas-form');
+  const canvasInput = document.getElementById('settings-canvas-link');
+  const canvasError = document.getElementById('settings-canvas-error');
+  canvasForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const summary = await connectWithLink(canvasInput.value, canvasError, canvasForm.querySelector('button[type="submit"]'));
+    if (summary) { showToast(describeImport(summary)); canvasInput.value = ''; }
+    renderCanvasStatus();
+  });
+
   const canvasFile = document.getElementById('canvas-file');
   document.getElementById('canvas-upload-btn').addEventListener('click', () => canvasFile.click());
   canvasFile.addEventListener('change', async () => {
     const file = canvasFile.files[0];
     canvasFile.value = '';
     if (!file) return;
-    try {
-      const result = importCanvasICS(await file.text());
-      showToast(describeImport(result));
-    } catch (err) {
-      showToast(err.message);
-    }
+    const summary = await importFromFile(file, canvasError);
+    if (summary) showToast(describeImport(summary));
     renderCanvasStatus();
   });
-}
 
-/** "Imported 12 new assignments and 3 classes from Canvas" */
-export function describeImport({ added, updated, removed, classesAdded, total }) {
-  if (!total) return 'No assignments found in that Canvas file.';
-  const parts = [];
-  if (added) parts.push(`${added} new assignment${added === 1 ? '' : 's'}`);
-  if (classesAdded) parts.push(`${classesAdded} new class${classesAdded === 1 ? '' : 'es'}`);
-  if (updated) parts.push(`${updated} updated`);
-  if (removed) parts.push(`${removed} removed from Canvas`);
-  return parts.length ? `Canvas: ${parts.join(', ')}` : 'Canvas: everything is already up to date';
+  document.getElementById('show-welcome').addEventListener('click', async () => {
+    dialog.close();
+    const { openWelcome } = await import('./welcome.js');
+    openWelcome();
+  });
 }
 
 function renderCanvasStatus() {
   const { settings, tasks } = getData();
   const el = document.getElementById('canvas-status');
-  const count = tasks.filter((t) => t.source === 'canvas' && !t.removedAt).length;
-  if (!settings.canvasLastSync) { el.textContent = ''; return; }
-  const when = new Date(settings.canvasLastSync).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  el.textContent = `${count} assignment${count === 1 ? '' : 's'} from Canvas · last updated ${when}`;
+  const link = getCanvasLink();
+  const parts = [];
+  if (link) parts.push(`✓ Link saved (${maskLink(link)})`);
+  if (settings.canvasLastSync) {
+    const count = tasks.filter((t) => t.source === 'canvas' && !t.removedAt).length;
+    const when = new Date(settings.canvasLastSync).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    parts.push(`${count} assignment${count === 1 ? '' : 's'} from Canvas, last updated ${when}`);
+  }
+  el.textContent = parts.join(' · ');
+  document.getElementById('settings-canvas-link').placeholder = link ? 'Paste a new link to replace the saved one' : 'Paste your Canvas Calendar Feed link';
 }
 
 function open() {

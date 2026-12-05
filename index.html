@@ -131,6 +131,56 @@
     </main>
   </div>
 
+  <dialog class="dialog welcome-dialog" id="welcome-dialog" aria-labelledby="welcome-title">
+    <!-- Step 1: hello -->
+    <section class="welcome-step" data-step="1">
+      <div class="welcome-hero" aria-hidden="true">
+        <span class="brand-mark big">Qz</span>
+      </div>
+      <h2 id="welcome-title">Welcome to QzCalendar</h2>
+      <p class="welcome-sub">Every assignment, test and due date in one cheerful place.</p>
+      <ul class="welcome-features">
+        <li><span aria-hidden="true">📋</span><div><strong>To-do list</strong><br>Add assignments in seconds and check them off.</div></li>
+        <li><span aria-hidden="true">📅</span><div><strong>Calendar</strong><br>See your week at a glance, with overdue work in red.</div></li>
+        <li><span aria-hidden="true">🎓</span><div><strong>Canvas import</strong><br>Bring in all your Canvas assignments automatically.</div></li>
+      </ul>
+      <p class="welcome-privacy">🔒 Everything stays in this browser. No account needed.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary btn-big" data-next>Get started</button>
+      </div>
+    </section>
+
+    <!-- Step 2: Canvas -->
+    <section class="welcome-step" data-step="2" hidden>
+      <h2>Bring in your Canvas assignments</h2>
+      <div class="canvas-help" data-canvas-help></div>
+      <form class="canvas-link-form" id="welcome-canvas-form" autocomplete="off" novalidate>
+        <label class="field-label" for="welcome-canvas-link">Your Canvas Calendar Feed link</label>
+        <div class="canvas-link-row">
+          <input id="welcome-canvas-link" type="url" inputmode="url" spellcheck="false" placeholder="https://yourschool.instructure.com/feeds/calendars/user_….ics">
+          <button class="btn btn-primary" type="submit">Import</button>
+        </div>
+        <p class="form-error" id="welcome-canvas-error" role="alert" hidden></p>
+      </form>
+      <p class="welcome-or">Or <button type="button" class="text-btn" data-upload>upload the .ics file instead</button></p>
+      <input type="file" id="welcome-canvas-file" accept=".ics,text/calendar" hidden>
+      <div class="dialog-actions spread">
+        <button type="button" class="btn btn-secondary" data-back>Back</button>
+        <button type="button" class="btn btn-secondary" data-skip>Skip for now</button>
+      </div>
+    </section>
+
+    <!-- Step 3: done -->
+    <section class="welcome-step" data-step="3" hidden>
+      <div class="welcome-hero" aria-hidden="true"><span class="welcome-party">🎉</span></div>
+      <h2>You're all set!</h2>
+      <p class="welcome-sub" id="welcome-result"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary btn-big" data-finish>Start using QzCalendar</button>
+      </div>
+    </section>
+  </dialog>
+
   <dialog class="dialog add-dialog" id="add-dialog" aria-labelledby="add-dialog-title">
     <form id="add-form" autocomplete="off">
       <div class="dialog-header">
@@ -305,12 +355,24 @@
 
     <section class="settings-section" id="canvas-settings">
       <h3>Canvas</h3>
-      <p class="dialog-hint">Import your assignments from Canvas. Download your calendar file from Canvas, then upload it here. Uploading again later updates everything without making copies.</p>
-      <div class="button-row">
-        <button class="btn btn-primary" id="canvas-upload-btn">Upload Canvas .ics file…</button>
-        <input type="file" id="canvas-file" accept=".ics,text/calendar" hidden>
-      </div>
+      <form class="canvas-link-form" id="settings-canvas-form" autocomplete="off" novalidate>
+        <label class="field-label" for="settings-canvas-link">Calendar Feed link</label>
+        <div class="canvas-link-row">
+          <input id="settings-canvas-link" type="url" inputmode="url" spellcheck="false" placeholder="Paste your Canvas Calendar Feed link">
+          <button class="btn btn-primary" type="submit">Save &amp; import</button>
+        </div>
+        <p class="form-error" id="settings-canvas-error" role="alert" hidden></p>
+      </form>
       <p class="canvas-status" id="canvas-status" aria-live="polite"></p>
+      <details class="canvas-details">
+        <summary>How do I find my link?</summary>
+        <div class="canvas-help" data-canvas-help></div>
+      </details>
+      <div class="button-row">
+        <button class="btn btn-secondary" id="canvas-upload-btn">Upload .ics file…</button>
+        <input type="file" id="canvas-file" accept=".ics,text/calendar" hidden>
+        <button class="btn btn-secondary" id="show-welcome">Show welcome screen</button>
+      </div>
     </section>
 
     <section class="settings-section">

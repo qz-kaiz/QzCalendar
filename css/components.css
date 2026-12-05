@@ -524,3 +524,52 @@ kbd {
 }
 .canvas-status { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); }
 .canvas-status:empty { display: none; }
+
+/* ---------- Welcome screen ---------- */
+.welcome-dialog { width: min(540px, calc(100vw - 32px)); padding: 32px; }
+.welcome-step { display: grid; gap: 16px; animation: fade-up 300ms var(--ease) both; }
+.welcome-step[hidden] { display: none; }
+.welcome-step h2 { font-size: 26px; letter-spacing: -0.02em; text-align: center; }
+.welcome-step[data-step="2"] h2 { text-align: left; font-size: 22px; }
+.welcome-hero { display: grid; place-items: center; }
+.brand-mark.big { width: 72px; height: 72px; border-radius: 22px; font-size: 30px; box-shadow: 0 10px 30px rgb(91 91 240 / 0.35); animation: pop-in 500ms var(--ease) both; }
+.welcome-party { font-size: 60px; animation: pop-in 500ms var(--ease) both; }
+.welcome-sub { margin: -6px 0 0; text-align: center; color: var(--text-muted); font-size: 16px; }
+.welcome-features { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.welcome-features li {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2);
+  font-size: 14px; color: var(--text-muted);
+}
+.welcome-features li > span { font-size: 24px; line-height: 1; }
+.welcome-features strong { color: var(--text); font-size: 15px; }
+.welcome-privacy { margin: 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+.btn-big { height: 50px; padding: 0 28px; font-size: 16px; width: 100%; }
+.dialog-actions.spread { justify-content: space-between; }
+.welcome-or { margin: -4px 0 0; font-size: 14px; color: var(--text-muted); }
+
+/* Canvas link instructions and form */
+.canvas-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+.canvas-private { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; color: var(--text-muted); }
+.canvas-link-form { display: grid; gap: 6px; }
+.canvas-link-row { display: flex; gap: 8px; }
+.canvas-link-row input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 12px;
+  border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--surface-2);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px;
+}
+.canvas-link-row input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.canvas-details { margin: 8px 0 12px; }
+.canvas-details summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); width: fit-content; }
+.canvas-details[open] summary { margin-bottom: 10px; }
+.settings-dialog-scroll { max-height: 80vh; overflow-y: auto; }
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { transform: scale(1.08); }
+  100% { opacity: 1; transform: none; }
+}
+@media (max-width: 500px) {
+  .welcome-dialog { padding: 22px; }
+  .canvas-link-row { flex-direction: column; }
+}

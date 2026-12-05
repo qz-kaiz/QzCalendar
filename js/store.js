@@ -7,7 +7,7 @@ const STORAGE_KEY = 'qz-data';
 const VERSION = 1;
 
 function emptyData() {
-  return { version: VERSION, tasks: [], classes: [], settings: { showCompleted: false, sortBy: 'due', filterType: '', filterPriority: '', tab: 'list', calView: 'week' } };
+  return { version: VERSION, tasks: [], classes: [], settings: { showCompleted: false, sortBy: 'due', filterType: '', filterPriority: '', tab: 'list', calView: 'week', welcomed: false, canvasLastSync: null } };
 }
 
 let data = load();
@@ -80,6 +80,18 @@ export function replaceAll(newData) {
     Object.keys(d).forEach((k) => delete d[k]);
     Object.assign(d, newData);
   });
+}
+
+// ----- Canvas feed link -----
+// Kept in its own spot (not with your tasks) so it's never included in backup files.
+const CANVAS_LINK_KEY = 'qz-canvas-link';
+
+export function getCanvasLink() {
+  return localStorage.getItem(CANVAS_LINK_KEY) || '';
+}
+
+export function setCanvasLink(link) {
+  localStorage.setItem(CANVAS_LINK_KEY, link);
 }
 
 /** Make a unique id for a new task or class. */

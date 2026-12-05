@@ -12,6 +12,7 @@ import { initTabs, applyTab, selectTab, currentTab } from './ui/tabs.js';
 import { initDayPanel, renderDayPanel, isDayPanelOpen } from './ui/dayPanel.js';
 import { initAddDialog, openAddDialog } from './ui/addDialog.js';
 import { cleanUpRemovedTasks } from './canvas/canvasImport.js';
+import { initWelcome } from './ui/welcome.js';
 
 initTheme();
 cleanUpRemovedTasks(); // delete Canvas tasks that were removed more than 3 days ago
@@ -28,6 +29,7 @@ initTabs();
 initDayPanel();
 initCalendarKeys();
 initAddDialog();
+initWelcome();
 
 // Whenever data changes, redraw
 subscribe(() => { renderSidebar(); render(); renderCalendar(); applyTab(); if (isDayPanelOpen()) renderDayPanel(); });
