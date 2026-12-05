@@ -29,6 +29,10 @@ You need Live Server (or any local web server) because the app uses JavaScript m
 | `js/ui/classDialog.js` | The "Manage classes" window |
 | `js/ui/settingsDialog.js` | Settings and backup window |
 | `js/ui/theme.js`, `js/ui/toast.js` | Light/dark mode, pop-up messages |
+| `js/ui/tabs.js` | Switching between the List and Calendar tabs |
+| `js/ui/calendar.js` | The Day, Week and 2-Week calendar, its filters and keyboard controls |
+| `js/ui/dayPanel.js` | The side panel that opens when you click a day |
+| `css/calendar.css` | Calendar styles |
 
 ## Features so far (Phase 1)
 
@@ -42,3 +46,15 @@ You need Live Server (or any local web server) because the app uses JavaScript m
 - Backup: Settings → Download backup / Restore from backup
 
 All data is stored in your own browser. Nothing is sent anywhere.
+
+## Calendar (Phase 2)
+
+- **List | Calendar** tabs share the same saved tasks, so they always match
+- Day, Week and 2-Week views; weeks start on Monday; opens on this week
+- Task bars use the class color (or a fixed cheerful color when there's no class); completed tasks are hidden
+- Overdue bars are red with stripes, due-today bars are orange with a soft pulse; today's column has a rainbow border
+- An overdue strip lists every overdue task, even from past weeks
+- Click a day for its side panel (with quick add), click a bar for the details panel
+- Keyboard: arrow keys move between days, **T** jumps to today, **Enter** opens a day, **Page Up/Down** changes week, **Esc** closes panels
+- Class, type and priority filters work in both tabs
+- On phones the days stack top to bottom

@@ -212,6 +212,12 @@ export function renderCalendar() {
   const end = addDays(start, days - 1);
   if (focusDate < start || focusDate > end) focusDate = today >= start && today <= end ? today : start;
   grid.querySelectorAll('.cal-day').forEach((c) => { c.tabIndex = c.dataset.date === focusDate ? 0 : -1; });
+  // If the week scrolls sideways (medium screens), make sure today is in view
+  if (grid.scrollWidth > grid.clientWidth) {
+    const cell = grid.querySelector('.cal-day.is-today') || grid.querySelector(`.cal-day[data-date="${focusDate}"]`);
+    if (cell) grid.scrollLeft = Math.max(0, cell.offsetLeft - grid.clientWidth + cell.offsetWidth + 8);
+  }
+
   if (hadFocus) focusCell(focusDate);
   else if (focusKey) root.querySelector(`[data-fk="${focusKey}"]`)?.focus();
 }

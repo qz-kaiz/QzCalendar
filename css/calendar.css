@@ -173,3 +173,32 @@
 }
 .cal-filter-clear:hover { background: var(--accent-soft); }
 .cal-filter-clear svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+
+/* ---------- Smaller screens ---------- */
+
+/* Medium widths (small laptops, tablets): keep columns readable and scroll sideways if needed */
+@media (max-width: 1100px) and (min-width: 801px) {
+  .cal-grid { overflow-x: auto; padding: 4px; margin: -4px; }
+  .view-week .cal-row, .view-2week .cal-row { min-width: 760px; }
+}
+
+/* Phones: days stack top to bottom, each as a row */
+@media (max-width: 800px) {
+  .cal-header { align-items: stretch; }
+  .cal-nav { width: 100%; }
+  .cal-nav .cal-range { margin-left: 4px; font-size: 17px; flex-basis: 100%; order: -1; margin-bottom: 4px; }
+  .cal-views { width: 100%; min-width: 0; }
+
+  .cal-grid { gap: 6px; }
+  .cal-row, .view-day .cal-row { grid-template-columns: 1fr; gap: 6px; }
+  .cal-day, .view-2week .cal-day, .view-day .cal-day {
+    display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 10px;
+    min-height: 0; padding: 10px;
+  }
+  .view-day .cal-day { min-height: 200px; }
+  .cal-day-head { flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 0 0 4px; }
+  .cal-day.is-weekend { background: var(--surface); }
+  .cal-tasks:empty::after { content: "—"; color: var(--text-muted); font-size: 14px; line-height: 2; }
+  .cal-overdue-list { grid-template-columns: 1fr; }
+  .cal-bar { font-size: 14px; padding: 7px 10px; }
+}
