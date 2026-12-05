@@ -2,6 +2,8 @@
 
 A simple, colorful planner that helps high schoolers keep track of assignments, tests and their workload.
 
+**Live app:** https://qz-kaiz.github.io/QzCalendar/ (hosted on GitHub Pages; every push to `main` updates it within a minute or two)
+
 ## Run it on your computer
 
 1. Open this folder in VS Code (File → Open Folder…).
