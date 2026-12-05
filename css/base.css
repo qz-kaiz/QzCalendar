@@ -1,0 +1,96 @@
+/* base.css: colors, fonts and themes used everywhere */
+
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Light theme */
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1f1f7;
+  --text: #1d1d2b;
+  --text-muted: #5f6075;
+  --border: #e4e4ee;
+  --accent: #5b5bf0;
+  --accent-text: #ffffff;
+  --accent-soft: #ececfe;
+  --danger: #d6334a;
+  --danger-soft: #fdecef;
+  --warning: #b86e00;
+  --warning-soft: #fff4e0;
+  --success: #1f9d6b;
+  --focus: #5b5bf0;
+  --shadow: 0 1px 2px rgb(20 20 40 / 0.05), 0 4px 16px rgb(20 20 40 / 0.06);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --speed: 200ms;
+}
+
+[data-theme="dark"] {
+  --bg: #13131c;
+  --surface: #1c1c28;
+  --surface-2: #252534;
+  --text: #ececf4;
+  --text-muted: #a3a4ba;
+  --border: #30303f;
+  --accent: #8b8bff;
+  --accent-text: #13131c;
+  --accent-soft: #2a2a4a;
+  --danger: #ff6b7f;
+  --danger-soft: #3a1f26;
+  --warning: #ffb547;
+  --warning-soft: #3a2e1a;
+  --success: #4fd1a0;
+  --focus: #a5a5ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Clear keyboard focus ring (only shows for keyboard users) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--accent-text); text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* Respect people who turn off animations in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
