@@ -10,7 +10,7 @@ const HELP_HTML = `
     <li>At the bottom right, click <strong>Calendar Feed</strong>.</li>
     <li>Copy the link it shows and paste it below.</li>
   </ol>
-  <p class="canvas-private">🔒 Treat this link like a password: anyone with it can see your Canvas calendar. QzCalendar keeps it only in this browser and leaves it out of backup files.</p>`;
+  <p class="canvas-private">🔒 Treat this link like a password: anyone with it can see your Canvas calendar. QzCalendar saves it only in this browser (never in backups) and sends it through its helper just to reach Canvas. The helper doesn't save it anywhere.</p>`;
 
 /** Put the "how to find your link" steps into every spot that wants them. */
 export function fillCanvasHelp() {
@@ -34,11 +34,7 @@ export async function connectWithLink(link, errorEl, button) {
   try {
     return await syncFromCanvas(link);
   } catch (err) {
-    if (err.message === 'NEEDS_HELPER') {
-      showError(errorEl, 'Link saved! Your browser won’t let QzCalendar read Canvas directly, so for now open the link in a new tab to download the .ics file and use "upload" below. To make it automatic, set up the helper in Settings → Canvas (takes about 10 minutes).');
-    } else {
-      showError(errorEl, err.message || 'Something went wrong talking to Canvas. Try again in a minute.');
-    }
+    showError(errorEl, err.message || 'Something went wrong talking to Canvas. Try again in a minute.');
     return null;
   } finally {
     if (button) { button.disabled = false; button.textContent = label; }

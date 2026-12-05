@@ -27,7 +27,7 @@ export async function refreshCanvas({ quiet = false } = {}) {
       showToast(changes ? `Canvas: ${[r.added && `${r.added} new`, r.updated && `${r.updated} updated`, r.removed && `${r.removed} removed`].filter(Boolean).join(', ')}` : 'Canvas is up to date');
     }
   } catch (err) {
-    lastError = err.message === 'NEEDS_HELPER' ? 'Automatic refresh needs the helper (Settings → Canvas)' : err.message;
+    lastError = err.message;
     if (!quiet) showToast(lastError);
   } finally {
     busy = false;
@@ -45,7 +45,7 @@ export function startAutoRefresh() {
   subscribe(renderStatus);
   renderStatus();
 
-  const canAuto = () => getCanvasLink() && getData().settings.canvasHelper;
+  const canAuto = () => Boolean(getCanvasLink());
   if (canAuto() && minutesSinceSync() > 5) refreshCanvas({ quiet: true });
   setInterval(() => { if (canAuto()) refreshCanvas({ quiet: true }); }, EVERY_MS);
   document.addEventListener('visibilitychange', () => {

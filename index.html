@@ -173,7 +173,7 @@
         </div>
         <p class="form-error" id="welcome-canvas-error" role="alert" hidden></p>
       </form>
-      <p class="welcome-or">Or <button type="button" class="text-btn" data-upload>upload the .ics file instead</button></p>
+      <p class="welcome-or">Assignments will keep updating by themselves. Trouble? <button type="button" class="text-btn" data-upload>Upload the .ics file instead</button></p>
       <input type="file" id="welcome-canvas-file" accept=".ics,text/calendar" hidden>
       <div class="dialog-actions spread">
         <button type="button" class="btn btn-secondary" data-back>Back</button>
@@ -384,17 +384,10 @@
         <div class="canvas-help" data-canvas-help></div>
       </details>
       <details class="canvas-details" id="helper-details">
-        <summary>Turn on automatic refresh (one-time setup, about 5 minutes)</summary>
-        <p class="dialog-hint">Browsers don't let websites read Canvas directly, so a tiny free helper on <strong>Cloudflare</strong> fetches your calendar for QzCalendar. It only works with Canvas calendar links, only answers QzCalendar, and saves nothing.</p>
-        <ol class="canvas-steps helper-steps">
-          <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">dash.cloudflare.com</a> (a personal email is fine).</li>
-          <li>In the left menu open <strong>Workers &amp; Pages</strong> (sometimes under <strong>Compute</strong>), click <strong>Create</strong>, choose <strong>Start with Hello World</strong>, name it <code>qzcalendar-helper</code>, and click <strong>Deploy</strong>.</li>
-          <li>Click <strong>Edit code</strong>, delete everything in the editor, and paste the helper code: <button type="button" class="text-btn" id="copy-helper">Copy helper code</button> <a class="text-btn" href="tools/canvas-helper-worker.js" target="_blank" rel="noopener">view it</a>. Then click <strong>Deploy</strong>.</li>
-          <li>Open your helper's link (like <code>https://qzcalendar-helper.yourname.workers.dev</code>). It should say <em>"helper is running ✓"</em>. Try it on your school laptop too.</li>
-          <li>Paste that link here:</li>
-        </ol>
+        <summary>Advanced: use your own helper</summary>
+        <p class="dialog-hint">QzCalendar reaches Canvas through a tiny shared helper, so you don't need to set anything up. If you'd rather run your own (a free <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">Cloudflare Worker</a> with this code: <button type="button" class="text-btn" id="copy-helper">Copy helper code</button> <a class="text-btn" href="tools/canvas-helper-worker.js" target="_blank" rel="noopener">view it</a>), paste its link here. Leave it empty to use the built-in one.</p>
         <form class="canvas-link-form" id="helper-form" autocomplete="off" novalidate>
-          <label class="visually-hidden" for="helper-link">Helper Web app URL</label>
+          <label class="visually-hidden" for="helper-link">Your own helper link</label>
           <div class="canvas-link-row">
             <input id="helper-link" type="url" inputmode="url" spellcheck="false" placeholder="https://qzcalendar-helper.yourname.workers.dev">
             <button class="btn btn-primary" type="submit">Save &amp; test</button>
@@ -404,7 +397,7 @@
         </form>
       </details>
       <div class="button-row">
-        <button class="btn btn-secondary" id="canvas-upload-btn">Upload .ics file…</button>
+        <button class="btn btn-secondary" id="canvas-upload-btn" title="Backup option if Canvas can't be reached">Upload .ics file…</button>
         <input type="file" id="canvas-file" accept=".ics,text/calendar" hidden>
         <button class="btn btn-secondary" id="show-welcome">Show welcome screen</button>
       </div>

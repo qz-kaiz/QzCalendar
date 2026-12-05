@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body><pre id="out">running</pre>
+<script type="module">
+const ics = await (await fetch('_sample.ics')).text();
+const calls=[];
+const real = window.fetch;
+window.fetch = async (u, o) => { if (String(u).includes('workers.dev')) { calls.push(String(u).split('?')[0]); return new Response(ics); } return real(u,o); };
+localStorage.clear();
+const { setCanvasLink } = await import('./js/store.js');
+const { syncFromCanvas, getHelper } = await import('./js/canvas/canvasSync.js');
+setCanvasLink('https://x.instructure.com/feeds/calendars/user_abc.ics');
+let r; try { r = await syncFromCanvas(); } catch(e){ r = 'ERR '+e.message; }
+window.fetch = async () => { throw new TypeError('blocked'); };
+let r2; try { await syncFromCanvas(); } catch(e){ r2 = e.message; }
+document.getElementById('out').textContent = JSON.stringify({helper:getHelper(), calls, r, r2});
+</script></body></html>

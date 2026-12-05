@@ -76,8 +76,9 @@ All data is stored in your own browser. Nothing is sent anywhere.
 Browsers block websites from reading Canvas directly (CORS), and Netlify is blocked by the school filter,
 so a tiny free **Cloudflare Worker** fetches the feed: [`tools/canvas-helper-worker.js`](tools/canvas-helper-worker.js).
 It only accepts Canvas calendar feed links, only answers QzCalendar's own site, and stores nothing.
-Setup steps are in **Settings → Canvas → Turn on automatic refresh**.
-With the helper on, QzCalendar refreshes when it opens, every 30 minutes, and when you come back to the tab.
+Everyone shares one built-in helper (`DEFAULT_HELPER` in `js/canvas/canvasSync.js`), so users only paste their Calendar Feed link.
+Someone who wants their own helper can paste its link in **Settings → Canvas → Advanced**. Keep the Worker's **Logs** turned off so feed links are never recorded.
+QzCalendar refreshes when it opens, every 30 minutes, and when you come back to the tab.
 
 (A Google Apps Script version is in `tools/canvas-helper.gs`, but Google kept answering "You need access" even with "Anyone" access, so the Worker is the recommended helper.)
 

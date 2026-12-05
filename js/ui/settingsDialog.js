@@ -5,7 +5,7 @@ import { toDateStr } from '../dates.js';
 import { setTheme } from './theme.js';
 import { showToast } from './toast.js';
 import { connectWithLink, importFromFile, fillCanvasHelp, describeImport } from './canvasConnect.js';
-import { maskLink, looksLikeHelperLink, testHelper } from '../canvas/canvasSync.js';
+import { maskLink, looksLikeHelperLink, testHelper, DEFAULT_HELPER } from '../canvas/canvasSync.js';
 import { refreshCanvas } from '../canvas/autoRefresh.js';
 
 const dialog = document.getElementById('settings-dialog');
@@ -72,13 +72,20 @@ export function initSettingsDialog() {
     helperError.hidden = true;
     helperOk.hidden = true;
     const helper = helperInput.value.trim();
+    if (!helper || helper.replace(/\/$/, '') === DEFAULT_HELPER) {
+      update((d) => { delete d.settings.canvasHelper; });
+      helperInput.value = '';
+      helperOk.textContent = 'Using the built-in helper.';
+      helperOk.hidden = false;
+      return;
+    }
     if (!looksLikeHelperLink(helper)) {
       helperError.textContent = 'That doesn\u2019t look like a helper link. It should look like https://qzcalendar-helper.yourname.workers.dev';
       helperError.hidden = false;
       return;
     }
     if (!getCanvasLink()) {
-      helperError.textContent = 'Save your Canvas Calendar Feed link above first, then test the helper.';
+      helperError.textContent = 'Save your Canvas Calendar Feed link above first, then test your helper.';
       helperError.hidden = false;
       return;
     }
@@ -87,7 +94,7 @@ export function initSettingsDialog() {
     try {
       const count = await testHelper(helper);
       update((d) => { d.settings.canvasHelper = helper; });
-      helperOk.textContent = `It works! The helper can see ${count} assignment${count === 1 ? '' : 's'}. Automatic refresh is on.`;
+      helperOk.textContent = `It works! Your helper can see ${count} assignment${count === 1 ? '' : 's'}.`;
       helperOk.hidden = false;
       refreshCanvas();
     } catch (err) {
@@ -126,9 +133,10 @@ function renderCanvasStatus() {
     const when = new Date(settings.canvasLastSync).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     parts.push(`${count} assignment${count === 1 ? '' : 's'} from Canvas, last updated ${when}`);
   }
-  if (settings.canvasHelper) parts.push('✓ Automatic refresh is on');
+  const ownHelper = settings.canvasHelper && settings.canvasHelper.replace(/\/$/, '') !== DEFAULT_HELPER ? settings.canvasHelper : '';
+  if (link) parts.push(ownHelper ? '✓ Updates automatically (your own helper)' : '✓ Updates automatically');
   el.textContent = parts.join(' · ');
-  document.getElementById('helper-link').value = settings.canvasHelper || '';
+  document.getElementById('helper-link').value = ownHelper;
   document.getElementById('settings-canvas-link').placeholder = link ? 'Paste a new link to replace the saved one' : 'Paste your Canvas Calendar Feed link';
 }
 
