@@ -9,7 +9,7 @@
 
 import { getData, update, newId } from '../store.js';
 import { CLASS_COLORS } from '../classes.js';
-import { inDateRange } from '../dates.js';
+import { inImportRange } from '../dates.js';
 import { CANVAS_FIELDS } from '../tasks.js';
 import { parseICS } from './ics.js';
 
@@ -56,7 +56,7 @@ export function importCanvasICS(text) {
     for (const event of events) {
       seen.add(event.uid);
       const { title, course } = splitTitle(event.summary || 'Untitled assignment');
-      if (!inDateRange(event.start.date)) continue; // outside the dates the app allows
+      if (!inImportRange(event.start.date)) continue; // older than a semester, or too far ahead
 
       const classId = course ? findOrCreateClass(d, course, summary) : null;
       const fromCanvas = { title, dueDate: event.start.date, dueTime: event.start.time, classId, type: guessType(title) };

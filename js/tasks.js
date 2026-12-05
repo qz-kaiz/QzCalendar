@@ -73,8 +73,8 @@ export function isMissing(task) {
 
 const VIEW_FILTERS = {
   all: () => true,
-  // Due today, plus anything overdue that still needs doing
-  today: (t) => t.dueDate && (daysFromToday(t.dueDate) === 0 || isOverdue(t)),
+  // Only things due today (overdue and missing work lives in the Overdue view)
+  today: (t) => t.dueDate && daysFromToday(t.dueDate) === 0,
   upcoming: (t) => t.dueDate && daysFromToday(t.dueDate) > 0,
   overdue: (t) => isOverdue(t),
 };

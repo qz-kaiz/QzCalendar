@@ -61,12 +61,21 @@ export function isWeekend(str) {
 }
 
 /**
- * The range of dates the app allows: Jan 1 of this year to Dec 31 of next year.
- * It moves forward by itself every New Year, so it never runs out.
+ * The range of dates the calendar and date pickers allow:
+ * from about a month ago (starting on that week's Monday) to Dec 31 of next year.
+ * It moves forward by itself, so it never runs out.
  */
 export function dateLimits() {
   const y = new Date().getFullYear();
-  return { min: `${y}-01-01`, max: `${y + 1}-12-31` };
+  return { min: startOfWeek(addDays(todayStr(), -31)), max: `${y + 1}-12-31` };
+}
+
+/**
+ * Canvas imports reach further back (about one semester), so older missing work
+ * still shows up in the list and the overdue strip.
+ */
+export function inImportRange(str) {
+  return str >= addDays(todayStr(), -183) && str <= dateLimits().max;
 }
 
 export function inDateRange(str) {
