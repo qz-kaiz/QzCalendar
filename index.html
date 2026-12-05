@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/calendar.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -75,7 +76,17 @@
           <h1 id="view-title">All tasks</h1>
           <p class="summary" id="summary" aria-live="polite"></p>
         </div>
+        <div class="tabs" role="tablist" aria-label="Choose a view">
+          <button class="tab" role="tab" id="tab-list" data-tab="list" aria-controls="list-view" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>List
+          </button>
+          <button class="tab" role="tab" id="tab-calendar" data-tab="calendar" aria-controls="calendar-view" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar
+          </button>
+        </div>
       </div>
+
+      <div id="list-view" role="tabpanel" aria-labelledby="tab-list">
       <div class="toolbar" role="group" aria-label="Sort and filter">
         <label class="tool">
           <span>Sort by</span>
@@ -115,6 +126,9 @@
           <p>Type an assignment in the box at the top and press Enter.</p>
         </div>
       </div>
+      </div>
+
+      <div id="calendar-view" role="tabpanel" aria-labelledby="tab-calendar" hidden></div>
     </main>
   </div>
 

@@ -8,12 +8,15 @@ import { initClassDialog } from './ui/classDialog.js';
 import { initTaskPanel } from './ui/taskPanel.js';
 import { initSettingsDialog } from './ui/settingsDialog.js';
 import { render, setView } from './ui/taskList.js';
+import { renderCalendar } from './ui/calendar.js';
+import { initTabs, applyTab } from './ui/tabs.js';
 
 initTheme();
 initSidebar((view) => setView(view));
 initClassDialog();
 initTaskPanel();
 initSettingsDialog();
+initTabs();
 
 // Quick add: type a title, optionally pick a date, press Enter
 const form = document.getElementById('quick-add');
@@ -36,7 +39,7 @@ form.addEventListener('submit', (event) => {
 });
 
 // Whenever data changes, redraw
-subscribe(() => { renderSidebar(); render(); });
+subscribe(() => { renderSidebar(); render(); renderCalendar(); applyTab(); });
 
 // Keyboard shortcut: press "n" anywhere to jump to the add box
 document.addEventListener('keydown', (e) => {
@@ -48,3 +51,4 @@ document.addEventListener('keydown', (e) => {
 });
 
 render();
+renderCalendar();

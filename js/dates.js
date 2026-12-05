@@ -40,3 +40,22 @@ export function friendlyTime(timeStr) {
   const [h, m] = timeStr.split(':').map(Number);
   return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
+
+/** Add (or subtract) whole days from a "YYYY-MM-DD" string. */
+export function addDays(str, n) {
+  const date = parseDateStr(str);
+  date.setDate(date.getDate() + n);
+  return toDateStr(date);
+}
+
+/** The Monday on or before the given date (weeks start on Monday). */
+export function startOfWeek(str) {
+  const day = parseDateStr(str).getDay(); // 0 = Sunday ... 6 = Saturday
+  const back = (day + 6) % 7; // Monday -> 0, Sunday -> 6
+  return addDays(str, -back);
+}
+
+export function isWeekend(str) {
+  const day = parseDateStr(str).getDay();
+  return day === 0 || day === 6;
+}

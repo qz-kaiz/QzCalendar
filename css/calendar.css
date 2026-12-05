@@ -1,0 +1,49 @@
+/* calendar.css: the Day, Week and 2-Week calendar views */
+
+.cal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.cal-range { font-size: 20px; letter-spacing: -0.01em; }
+
+.cal-grid { display: grid; gap: 10px; }
+/* Weekdays get full width, Saturday and Sunday are narrower */
+.cal-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 0.65fr)); gap: 8px; }
+.view-day .cal-row { grid-template-columns: 1fr; }
+
+.cal-day {
+  position: relative;
+  display: flex; flex-direction: column;
+  min-height: 180px; min-width: 0;
+  padding: 10px 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
+}
+.view-2week .cal-day { min-height: 150px; }
+.view-day .cal-day { min-height: 320px; padding: 16px; }
+.cal-day.is-weekend { background: color-mix(in srgb, var(--surface) 70%, var(--surface-2)); }
+.cal-day.is-past .cal-day-head { opacity: 0.6; }
+
+.cal-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 4px 8px; }
+.cal-weekday { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.cal-num { font-size: 18px; font-weight: 700; }
+.cal-day.is-today .cal-num {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px;
+  border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 16px;
+}
+
+.cal-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+
+/* A task bar: tinted with the class color, with a solid stripe on the left */
+.cal-bar {
+  --bar-color: var(--accent);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  width: 100%; padding: 5px 8px 5px 10px;
+  border: none; border-left: 4px solid var(--bar-color); border-radius: 6px;
+  background: color-mix(in srgb, var(--bar-color) 20%, var(--surface));
+  text-align: left; font-size: 13px; line-height: 1.3; color: var(--text);
+  transition: transform 120ms var(--ease), background-color var(--speed) var(--ease);
+}
+.cal-bar:hover { background: color-mix(in srgb, var(--bar-color) 32%, var(--surface)); transform: translateY(-1px); }
+.cal-bar-title { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cal-bar-time { font-size: 11px; color: var(--text-muted); }
+.view-day .cal-bar { font-size: 15px; padding: 10px 14px; }
