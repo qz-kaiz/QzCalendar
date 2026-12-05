@@ -384,19 +384,19 @@
         <div class="canvas-help" data-canvas-help></div>
       </details>
       <details class="canvas-details" id="helper-details">
-        <summary>Turn on automatic refresh (one-time setup, about 10 minutes)</summary>
-        <p class="dialog-hint">Browsers don't let websites read Canvas directly, so a tiny helper script in <strong>your own Google account</strong> fetches your calendar for QzCalendar. It only works with Canvas calendar links and saves nothing.</p>
+        <summary>Turn on automatic refresh (one-time setup, about 5 minutes)</summary>
+        <p class="dialog-hint">Browsers don't let websites read Canvas directly, so a tiny free helper on <strong>Cloudflare</strong> fetches your calendar for QzCalendar. It only works with Canvas calendar links, only answers QzCalendar, and saves nothing.</p>
         <ol class="canvas-steps helper-steps">
-          <li>Go to <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com</a> and start a new project. (If your school account doesn't allow it, use a personal Google account.)</li>
-          <li>Delete the code that's there and paste the helper code: <button type="button" class="text-btn" id="copy-helper">Copy helper code</button> <a class="text-btn" href="tools/canvas-helper.gs" target="_blank" rel="noopener">view it</a></li>
-          <li>Click <strong>Deploy → New deployment</strong>, click the ⚙️ gear and pick <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click <strong>Deploy</strong>.</li>
-          <li>Google asks you to authorize. Pick your account, click <strong>Advanced → Go to (your project)</strong>, then <strong>Allow</strong>. It's safe because it's your own script.</li>
-          <li>Copy the <strong>Web app URL</strong> (it ends in <code>/exec</code>) and paste it here:</li>
+          <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">dash.cloudflare.com</a> (a personal email is fine).</li>
+          <li>In the left menu open <strong>Workers &amp; Pages</strong> (sometimes under <strong>Compute</strong>), click <strong>Create</strong>, choose <strong>Start with Hello World</strong>, name it <code>qzcalendar-helper</code>, and click <strong>Deploy</strong>.</li>
+          <li>Click <strong>Edit code</strong>, delete everything in the editor, and paste the helper code: <button type="button" class="text-btn" id="copy-helper">Copy helper code</button> <a class="text-btn" href="tools/canvas-helper-worker.js" target="_blank" rel="noopener">view it</a>. Then click <strong>Deploy</strong>.</li>
+          <li>Open your helper's link (like <code>https://qzcalendar-helper.yourname.workers.dev</code>). It should say <em>"helper is running ✓"</em>. Try it on your school laptop too.</li>
+          <li>Paste that link here:</li>
         </ol>
         <form class="canvas-link-form" id="helper-form" autocomplete="off" novalidate>
           <label class="visually-hidden" for="helper-link">Helper Web app URL</label>
           <div class="canvas-link-row">
-            <input id="helper-link" type="url" inputmode="url" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+            <input id="helper-link" type="url" inputmode="url" spellcheck="false" placeholder="https://qzcalendar-helper.yourname.workers.dev">
             <button class="btn btn-primary" type="submit">Save &amp; test</button>
           </div>
           <p class="form-error" id="helper-error" role="alert" hidden></p>

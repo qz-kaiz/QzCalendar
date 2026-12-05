@@ -28,26 +28,30 @@ export function maskLink(link) {
   }
 }
 
-/** Does this look like a Google Apps Script web app link? */
+/** Does this look like a helper link? (A Cloudflare Worker, or a Google Apps Script web app.) */
 export function looksLikeHelperLink(link) {
-  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(link.trim());
+  const l = link.trim();
+  return /^https:\/\/[\w-]+(\.[\w-]+)*\.workers\.dev\/?$/.test(l) ||
+         /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(l);
 }
 
 async function viaHelper(helper, link) {
   let res;
   try {
-    res = await fetch(`${helper}?url=${encodeURIComponent(link)}`, { cache: 'no-store' });
+    const base = helper.trim().replace(/\/$/, '');
+    const sep = base.endsWith('/exec') ? '?' : '/?'; // Google links end in /exec; Workers links are a bare domain
+    res = await fetch(`${base}${sep}url=${encodeURIComponent(link)}`, { cache: 'no-store' });
   } catch {
     // Most common cause: the deployment isn't set to "Who has access: Anyone", so Google
     // answers with a sign-in page the browser isn't allowed to read. (Or a filter blocks Google Scripts.)
-    throw new Error('Couldn\u2019t reach your Canvas helper. In Apps Script, check Deploy \u2192 Manage deployments: "Execute as" must be Me and "Who has access" must be Anyone. Then try again.');
+    throw new Error('Couldn\u2019t reach your Canvas helper. Open the helper link in a new tab: it should say "helper is running". If a school filter blocks it, use Upload instead.');
   }
   const text = await res.text();
   if (!res.ok || text.startsWith('ERROR:')) {
     throw new Error(text.startsWith('ERROR:') ? `Canvas helper: ${text.slice(6).trim()}` : "Your Canvas helper didn't answer properly. Check it in Settings → Canvas.");
   }
   if (!/BEGIN:VCALENDAR/.test(text)) {
-    throw new Error('Your Canvas helper needs permission. Re-check that "Who has access" is set to "Anyone" (see Settings → Canvas).');
+    throw new Error('Your Canvas helper answered, but not with a calendar. Re-check that you pasted the helper code and clicked Deploy.');
   }
   return text;
 }

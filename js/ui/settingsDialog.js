@@ -73,7 +73,7 @@ export function initSettingsDialog() {
     helperOk.hidden = true;
     const helper = helperInput.value.trim();
     if (!looksLikeHelperLink(helper)) {
-      helperError.textContent = 'That doesn\u2019t look like a Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec.';
+      helperError.textContent = 'That doesn\u2019t look like a helper link. It should look like https://qzcalendar-helper.yourname.workers.dev';
       helperError.hidden = false;
       return;
     }
@@ -99,7 +99,7 @@ export function initSettingsDialog() {
   });
   document.getElementById('copy-helper').addEventListener('click', async (e) => {
     try {
-      const code = await (await fetch('tools/canvas-helper.gs')).text();
+      const code = await (await fetch('tools/canvas-helper-worker.js')).text();
       await navigator.clipboard.writeText(code);
       e.target.textContent = 'Copied ✓';
       setTimeout(() => { e.target.textContent = 'Copy helper code'; }, 2000);

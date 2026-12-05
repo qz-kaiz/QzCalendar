@@ -74,9 +74,12 @@ All data is stored in your own browser. Nothing is sent anywhere.
 ### Automatic refresh
 
 Browsers block websites from reading Canvas directly (CORS), and Netlify is blocked by the school filter,
-so a tiny **Google Apps Script** helper in your own Google account fetches the feed: [`tools/canvas-helper.gs`](tools/canvas-helper.gs).
-It only accepts Canvas calendar feed links and stores nothing. Setup steps are in **Settings → Canvas → Turn on automatic refresh**.
+so a tiny free **Cloudflare Worker** fetches the feed: [`tools/canvas-helper-worker.js`](tools/canvas-helper-worker.js).
+It only accepts Canvas calendar feed links, only answers QzCalendar's own site, and stores nothing.
+Setup steps are in **Settings → Canvas → Turn on automatic refresh**.
 With the helper on, QzCalendar refreshes when it opens, every 30 minutes, and when you come back to the tab.
+
+(A Google Apps Script version is in `tools/canvas-helper.gs`, but Google kept answering "You need access" even with "Anyone" access, so the Worker is the recommended helper.)
 
 | Path | What it does |
 | --- | --- |
@@ -85,4 +88,5 @@ With the helper on, QzCalendar refreshes when it opens, every 30 minutes, and wh
 | `js/canvas/canvasSync.js` | Downloads the feed (through the helper) |
 | `js/canvas/autoRefresh.js` | Automatic refresh and the Canvas status in the sidebar |
 | `js/ui/welcome.js`, `js/ui/canvasConnect.js` | Welcome screen and connecting Canvas |
-| `tools/canvas-helper.gs` | The Google Apps Script helper |
+| `tools/canvas-helper-worker.js` | The Cloudflare Worker helper (recommended) |
+| `tools/canvas-helper.gs` | Google Apps Script helper (alternative) |
