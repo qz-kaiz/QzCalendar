@@ -114,6 +114,7 @@ export function renderCalendar() {
   }
   header.append(nav, views);
   root.append(header);
+  root.append(overdueStrip(today));
 
   // The grid: one or two rows of 7 days (or a single day)
   const grid = document.createElement('div');
@@ -179,6 +180,14 @@ function taskBar(task, today) {
   const title = document.createElement('span');
   title.className = 'cal-bar-title';
   title.textContent = task.title;
+  // An icon as well as color, so urgency doesn't depend on seeing color
+  if (task.dueDate <= today) {
+    const icon = document.createElement('span');
+    icon.className = 'cal-bar-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = task.dueDate < today ? '⚠️' : '⏰';
+    title.prepend(icon);
+  }
   bar.append(title);
   if (task.dueTime) {
     const time = document.createElement('span');
@@ -186,10 +195,44 @@ function taskBar(task, today) {
     time.textContent = friendlyTime(task.dueTime);
     bar.append(time);
   }
-  bar.setAttribute('aria-label', `${task.title}${task.dueTime ? ', due ' + friendlyTime(task.dueTime) : ''}. Open details`);
+  const urgency = task.dueDate < today ? ', overdue' : task.dueDate === today ? ', due today' : '';
+  bar.setAttribute('aria-label', `${task.title}${urgency}${task.dueTime ? ', due ' + friendlyTime(task.dueTime) : ''}. Open details`);
   bar.addEventListener('click', (e) => { e.stopPropagation(); openTaskPanel(task.id); });
   li.append(bar);
   return li;
+}
+
+// The overdue strip above the calendar: open/closed is remembered while the page is open
+let overdueOpen = false;
+
+/** A red strip listing every overdue task, so old ones aren't hidden in past weeks. */
+function overdueStrip(today) {
+  const overdue = calendarTasks().filter((t) => t.dueDate < today).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const wrap = document.createElement('div');
+  if (!overdue.length) return wrap;
+  wrap.className = 'cal-overdue';
+  const toggle = document.createElement('button');
+  toggle.className = 'cal-overdue-toggle';
+  toggle.setAttribute('aria-expanded', String(overdueOpen));
+  toggle.innerHTML = `<span aria-hidden="true">⚠️</span> <strong>${overdue.length} overdue</strong> <span class="cal-overdue-hint"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  toggle.querySelector('.cal-overdue-hint').textContent = overdueOpen ? 'Hide' : 'Show';
+  toggle.addEventListener('click', () => { overdueOpen = !overdueOpen; renderCalendar(); });
+  wrap.append(toggle);
+  if (overdueOpen) {
+    const list = document.createElement('ul');
+    list.className = 'cal-overdue-list';
+    for (const t of overdue) {
+      const li = taskBar(t, today);
+      const when = document.createElement('span');
+      when.className = 'cal-bar-time';
+      when.textContent = `Was due ${parseDateStr(t.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      li.querySelector('.cal-bar').append(when);
+      list.append(li);
+    }
+    wrap.append(list);
+  }
+  return wrap;
 }
 
 function rangeLabel(start, days) {

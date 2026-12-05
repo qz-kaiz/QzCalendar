@@ -61,3 +61,70 @@
 .cal-grid.slide-prev { animation: slide-prev 320ms var(--ease) both; }
 @keyframes slide-next { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes slide-prev { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Urgent bars ---------- */
+.cal-bar-icon { margin-right: 4px; }
+
+/* Overdue: strong red with diagonal warning stripes */
+.cal-bar.is-overdue {
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 8px, transparent 8px 16px),
+    #c62839;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(198 40 57 / 0.35);
+}
+.cal-bar.is-overdue:hover { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 8px, transparent 8px 16px), #a91f2f; }
+.cal-bar.is-overdue .cal-bar-time { color: rgb(255 255 255 / 0.85); }
+
+/* Due today: bold orange with a soft pulsing glow */
+.cal-bar.is-due-today {
+  background: #c2410c;
+  color: #fff;
+  animation: pulse-glow 2.2s ease-in-out infinite;
+}
+.cal-bar.is-due-today:hover { background: #a3360a; }
+.cal-bar.is-due-today .cal-bar-time { color: rgb(255 255 255 / 0.85); }
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(234 88 12 / 0.55); }
+  50% { box-shadow: 0 0 0 5px rgb(234 88 12 / 0); }
+}
+
+/* ---------- Today's column: animated rainbow border ---------- */
+.cal-day.is-today {
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(90deg, #5b5bf0, #e05bb6, #f5873a, #f2c230, #22b07d, #1fb5c4, #5b5bf0) border-box;
+  background-size: 100% 100%, 300% 100%;
+  animation: border-flow 6s linear infinite;
+  box-shadow: 0 6px 24px rgb(91 91 240 / 0.18);
+}
+@keyframes border-flow {
+  from { background-position: 0 0, 0% 0; }
+  to { background-position: 0 0, 300% 0; }
+}
+
+/* ---------- Overdue strip above the calendar ---------- */
+.cal-overdue {
+  margin-bottom: 14px; padding: 4px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.cal-overdue-toggle {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 8px 10px; border: none; border-radius: var(--radius-sm); background: none;
+  color: var(--danger); text-align: left;
+}
+.cal-overdue-toggle:hover { background: rgb(255 255 255 / 0.25); }
+.cal-overdue-hint { margin-left: auto; font-size: 13px; font-weight: 600; }
+.cal-overdue-toggle svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--speed) var(--ease);
+}
+.cal-overdue-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cal-overdue-list {
+  list-style: none; margin: 0; padding: 6px 8px 8px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px;
+  animation: fade-up 200ms var(--ease) both;
+}
