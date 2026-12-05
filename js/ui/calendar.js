@@ -2,6 +2,8 @@
 // It reads the same saved tasks as the list, so both always match.
 
 import { getData, update } from '../store.js';
+import { applyFilters } from '../tasks.js';
+import { getActiveView, selectView } from './sidebar.js';
 import { CLASS_COLORS } from '../classes.js';
 import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime } from '../dates.js';
 import { openTaskPanel } from './taskPanel.js';
@@ -15,6 +17,9 @@ let anchor = todayStr();
 const VIEW_DAYS = { day: 1, week: 7, '2week': 14 };
 const VIEW_NAMES = { day: 'Day', week: 'Week', '2week': '2 Weeks' };
 
+// The day that keyboard focus is on (arrow keys move it)
+let focusDate = todayStr();
+
 // Which way the next render should slide: 1 = forward (from the right), -1 = back, 0 = no slide
 let slideDir = 0;
 
@@ -26,11 +31,62 @@ export function shiftPeriod(dir) {
   renderCalendar();
 }
 
-export function goToToday() {
+export function goToToday(focus = false) {
   const before = anchor;
   anchor = todayStr();
+  focusDate = anchor;
   slideDir = anchor > before ? 1 : anchor < before ? -1 : 0;
   renderCalendar();
+  if (focus) focusCell(focusDate);
+}
+
+/** Move keyboard focus by some number of days, changing period if needed. */
+function moveFocus(days) {
+  const view = getData().settings.calView;
+  const { start, days: count } = visibleRange(view);
+  const next = addDays(focusDate, days);
+  const end = addDays(start, count - 1);
+  focusDate = next;
+  if (next < start || next > end) {
+    anchor = next;
+    slideDir = next > end ? 1 : -1;
+    renderCalendar();
+  }
+  focusCell(next);
+}
+
+function focusCell(date) {
+  root.querySelectorAll('.cal-day').forEach((c) => { c.tabIndex = c.dataset.date === date ? 0 : -1; });
+  root.querySelector(`.cal-day[data-date="${date}"]`)?.focus();
+}
+
+/** Keyboard controls for the calendar (set up once). */
+export function initCalendarKeys() {
+  root.addEventListener('keydown', (e) => {
+    const cell = e.target.closest('.cal-day');
+    if (!cell) return;
+    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (e.key in moves) {
+      e.preventDefault();
+      focusDate = cell.dataset.date;
+      const view = getData().settings.calView;
+      // In Day view, up/down move one day too
+      moveFocus(view === 'day' ? Math.sign(moves[e.key]) : moves[e.key]);
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target === cell) {
+      e.preventDefault();
+      openDayPanel(cell.dataset.date);
+    } else if (e.key === 'PageDown' || e.key === 'PageUp') {
+      e.preventDefault();
+      shiftPeriod(e.key === 'PageDown' ? 1 : -1);
+      focusDate = addDays(focusDate, (e.key === 'PageDown' ? 1 : -1) * VIEW_DAYS[getData().settings.calView]);
+      focusCell(focusDate);
+    }
+  });
+  // Clicking a day also moves the keyboard focus point there
+  root.addEventListener('focusin', (e) => {
+    const cell = e.target.closest('.cal-day');
+    if (cell) focusDate = cell.dataset.date;
+  });
 }
 
 export function setCalView(view) {
@@ -43,9 +99,17 @@ function visibleRange(view) {
   return { start, days: VIEW_DAYS[view] };
 }
 
-/** Tasks that belong on the calendar: not completed and with a due date. */
+/** The class picked in the sidebar (or null for all classes). */
+function activeClassId() {
+  const view = getActiveView();
+  return view.startsWith('class:') ? view.slice(6) : null;
+}
+
+/** Tasks that belong on the calendar: not completed, with a due date, and matching the filters. */
 function calendarTasks() {
-  return getData().tasks.filter((t) => !t.completed && t.dueDate);
+  const { tasks, settings } = getData();
+  const classId = activeClassId();
+  return applyFilters(tasks, settings).filter((t) => !t.completed && t.dueDate && (!classId || t.classId === classId));
 }
 
 /** Class color, or a cheerful color picked from the task's id so it never changes. */
@@ -74,6 +138,10 @@ export function renderCalendar() {
     list.sort((a, b) => (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99') || a.title.localeCompare(b.title));
   }
 
+  // Remember what had keyboard focus, so redrawing doesn't lose your place
+  const active = root.contains(document.activeElement) ? document.activeElement : null;
+  const hadFocus = active?.classList.contains('cal-day');
+  const focusKey = active?.dataset.fk;
   root.replaceChildren();
 
   // Header: ‹ Today ›, the date range, and the Day / Week / 2 Weeks switch
@@ -84,11 +152,11 @@ export function renderCalendar() {
   const isTodayVisible = today >= start && today <= addDays(start, days - 1);
   const unit = { day: 'day', week: 'week', '2week': '2 weeks' }[view];
   nav.innerHTML = `
-    <button class="icon-btn cal-arrow" data-dir="-1" aria-label="Previous ${unit}" title="Previous ${unit}">
+    <button class="icon-btn cal-arrow" data-fk="prev" data-dir="-1" aria-label="Previous ${unit}" title="Previous ${unit}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
     </button>
-    <button class="btn btn-secondary cal-today" ${isTodayVisible ? 'aria-pressed="true"' : ''} title="Jump to today (T)">Today</button>
-    <button class="icon-btn cal-arrow" data-dir="1" aria-label="Next ${unit}" title="Next ${unit}">
+    <button class="btn btn-secondary cal-today" data-fk="today" ${isTodayVisible ? 'aria-pressed="true"' : ''} title="Jump to today (T)">Today</button>
+    <button class="icon-btn cal-arrow" data-fk="next" data-dir="1" aria-label="Next ${unit}" title="Next ${unit}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>`;
   nav.querySelectorAll('.cal-arrow').forEach((b) => b.addEventListener('click', () => shiftPeriod(Number(b.dataset.dir))));
@@ -107,7 +175,7 @@ export function renderCalendar() {
   views.setAttribute('aria-label', 'Calendar view');
   for (const [key, name] of Object.entries(VIEW_NAMES)) {
     const l = document.createElement('label');
-    l.innerHTML = `<input type="radio" name="cal-view" value="${key}"><span>${name}</span>`;
+    l.innerHTML = `<input type="radio" name="cal-view" value="${key}" data-fk="view-${key}"><span>${name}</span>`;
     const input = l.querySelector('input');
     input.checked = key === view;
     input.addEventListener('change', () => setCalView(key));
@@ -115,6 +183,7 @@ export function renderCalendar() {
   }
   header.append(nav, views);
   root.append(header);
+  root.append(filterBar());
   root.append(overdueStrip(today));
 
   // The grid: one or two rows of 7 days (or a single day)
@@ -138,6 +207,13 @@ export function renderCalendar() {
     grid.append(row);
   }
   root.append(grid);
+
+  // Only one day is in the Tab order; arrow keys move between days
+  const end = addDays(start, days - 1);
+  if (focusDate < start || focusDate > end) focusDate = today >= start && today <= end ? today : start;
+  grid.querySelectorAll('.cal-day').forEach((c) => { c.tabIndex = c.dataset.date === focusDate ? 0 : -1; });
+  if (hadFocus) focusCell(focusDate);
+  else if (focusKey) root.querySelector(`[data-fk="${focusKey}"]`)?.focus();
 }
 
 function dayCell(date, tasks, today, view) {
@@ -206,6 +282,58 @@ function taskBar(task, today) {
   return li;
 }
 
+const TYPE_OPTIONS = [['', 'All types'], ['homework', '📝 Homework'], ['test', '🎯 Tests'], ['quiz', '❓ Quizzes'], ['project', '🛠️ Projects'], ['reading', '📖 Reading']];
+const PRIORITY_OPTIONS = [['', 'Any priority'], ['high', 'High'], ['normal', 'Normal'], ['low', 'Low']];
+
+/** Class, type and priority filters as colorful pills. They share settings with the list. */
+function filterBar() {
+  const { settings, classes } = getData();
+  const classId = activeClassId();
+  const bar = document.createElement('div');
+  bar.className = 'cal-filters';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Filter the calendar');
+
+  const classOptions = [['', 'All classes'], ...classes.map((c) => [c.id, c.name])];
+  const cls = classes.find((c) => c.id === classId);
+  bar.append(
+    pillSelect('Class', classOptions, classId || '', (v) => selectView(v ? `class:${v}` : 'all'), cls?.color),
+    pillSelect('Type', TYPE_OPTIONS, settings.filterType, (v) => update((d) => { d.settings.filterType = v; })),
+    pillSelect('Priority', PRIORITY_OPTIONS, settings.filterPriority, (v) => update((d) => { d.settings.filterPriority = v; })),
+  );
+  if (classId || settings.filterType || settings.filterPriority) {
+    const clear = document.createElement('button');
+    clear.className = 'cal-filter-clear';
+    clear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Clear';
+    clear.addEventListener('click', () => {
+      update((d) => { d.settings.filterType = ''; d.settings.filterPriority = ''; });
+      if (classId) selectView('all');
+    });
+    bar.append(clear);
+  }
+  return bar;
+}
+
+function pillSelect(label, options, value, onChange, dotColor) {
+  const wrap = document.createElement('label');
+  wrap.className = 'cal-pill' + (value ? ' is-set' : '');
+  if (dotColor) wrap.style.setProperty('--pill-color', dotColor);
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', label);
+  select.dataset.fk = `pill-${label}`;
+  for (const [v, text] of options) select.append(new Option(text, v));
+  select.value = value;
+  select.addEventListener('change', () => onChange(select.value));
+  if (dotColor) {
+    const dot = document.createElement('span');
+    dot.className = 'class-dot';
+    dot.style.background = dotColor;
+    wrap.append(dot);
+  }
+  wrap.append(select);
+  return wrap;
+}
+
 // The overdue strip above the calendar: open/closed is remembered while the page is open
 let overdueOpen = false;
 
@@ -217,6 +345,7 @@ function overdueStrip(today) {
   wrap.className = 'cal-overdue';
   const toggle = document.createElement('button');
   toggle.className = 'cal-overdue-toggle';
+  toggle.dataset.fk = 'overdue';
   toggle.setAttribute('aria-expanded', String(overdueOpen));
   toggle.innerHTML = `<span aria-hidden="true">⚠️</span> <strong>${overdue.length} overdue</strong> <span class="cal-overdue-hint"></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -246,6 +375,6 @@ function rangeLabel(start, days) {
   const sameMonth = a.getMonth() === b.getMonth();
   const sameYear = a.getFullYear() === b.getFullYear();
   const left = a.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
-  const right = b.toLocaleDateString(undefined, sameMonth ? { day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  const right = sameMonth ? `${b.getDate()}, ${b.getFullYear()}` : b.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   return `${left} – ${right}`;
 }

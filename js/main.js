@@ -8,17 +8,23 @@ import { initClassDialog } from './ui/classDialog.js';
 import { initTaskPanel } from './ui/taskPanel.js';
 import { initSettingsDialog } from './ui/settingsDialog.js';
 import { render, setView } from './ui/taskList.js';
-import { renderCalendar } from './ui/calendar.js';
-import { initTabs, applyTab } from './ui/tabs.js';
+import { renderCalendar, initCalendarKeys, goToToday } from './ui/calendar.js';
+import { initTabs, applyTab, selectTab, currentTab } from './ui/tabs.js';
 import { initDayPanel, renderDayPanel, isDayPanelOpen } from './ui/dayPanel.js';
 
 initTheme();
-initSidebar((view) => setView(view));
+initSidebar((view) => {
+  setView(view);
+  // Today / Upcoming / Overdue are list views, so clicking them switches to the List
+  if (!view.startsWith('class:') && view !== 'all' && currentTab() === 'calendar') selectTab('list');
+  renderCalendar();
+});
 initClassDialog();
 initTaskPanel();
 initSettingsDialog();
 initTabs();
 initDayPanel();
+initCalendarKeys();
 
 // Quick add: type a title, optionally pick a date, press Enter
 const form = document.getElementById('quick-add');
@@ -43,12 +49,16 @@ form.addEventListener('submit', (event) => {
 // Whenever data changes, redraw
 subscribe(() => { renderSidebar(); render(); renderCalendar(); applyTab(); if (isDayPanelOpen()) renderDayPanel(); });
 
-// Keyboard shortcut: press "n" anywhere to jump to the add box
+// Keyboard shortcuts: N = jump to the add box, T = calendar today
 document.addEventListener('keydown', (e) => {
-  const typing = e.target.closest('input, textarea, select, [contenteditable]');
-  if (e.key === 'n' && !typing && !document.querySelector('dialog[open]') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+  const typing = e.target.closest?.('input, textarea, select, [contenteditable]');
+  if (typing || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'n' || e.key === 'N') {
     e.preventDefault();
     titleInput.focus();
+  } else if ((e.key === 't' || e.key === 'T') && currentTab() === 'calendar') {
+    e.preventDefault();
+    goToToday(true);
   }
 });
 
