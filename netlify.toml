@@ -1,0 +1,10 @@
+# netlify.toml: tells Netlify how to put QzCalendar online.
+# The app is plain HTML/CSS/JS, so there's nothing to build: Netlify just serves this folder.
+
+[build]
+  publish = "."
+  command = ""
+
+# Later (Phase 3) the Canvas proxy function will live in this folder
+[functions]
+  directory = "netlify/functions"
