@@ -573,3 +573,42 @@ kbd {
   .welcome-dialog { padding: 22px; }
   .canvas-link-row { flex-direction: column; }
 }
+
+/* ---------- Canvas tasks ---------- */
+/* Dotted class stripe instead of a solid one */
+.task-card.is-canvas::before {
+  background: repeating-linear-gradient(180deg, var(--class-color) 0 6px, transparent 6px 10px);
+}
+.chip-canvas { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); }
+
+/* MISSING: aggressive solid red, always at the top */
+.group-missing .group-title { color: var(--danger); font-size: 15px; }
+.task-card.is-missing {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.08) 0 10px, transparent 10px 20px), #c62839;
+  border-color: #a91f2f; color: #fff;
+  box-shadow: 0 4px 18px rgb(198 40 57 / 0.35);
+}
+.task-card.is-missing::before { background: #fff; opacity: 0.85; }
+.task-card.is-missing .task-title { color: #fff; }
+.task-card.is-missing .chip { background: rgb(255 255 255 / 0.18); color: #fff; border-color: rgb(255 255 255 / 0.35); }
+.task-card.is-missing .chip-missing { background: #fff; color: #c62839; font-weight: 800; letter-spacing: 0.06em; }
+.task-card.is-missing .check { border-color: rgb(255 255 255 / 0.85); }
+.task-card.is-missing .check:hover svg { stroke: #fff; }
+.task-card.is-missing .task-delete { color: rgb(255 255 255 / 0.85); }
+.task-card.is-missing .task-delete:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+
+/* Removed from Canvas: faded and crossed out */
+.task-card.is-removed { opacity: 0.6; box-shadow: none; background: transparent; border-style: dashed; }
+.task-card.is-removed .task-title { text-decoration: line-through; color: var(--text-muted); }
+.chip-removed { background: var(--surface-2); color: var(--text-muted); text-decoration: none; }
+.group-note { margin: -4px 0 10px 4px; font-size: 13px; color: var(--text-muted); }
+
+/* Details panel note for Canvas tasks */
+.canvas-note {
+  display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1px dashed var(--border); font-size: 13px; color: var(--text-muted);
+}
+.canvas-note[hidden] { display: none; }
+.canvas-note a { font-weight: 700; color: var(--accent); text-decoration: none; width: fit-content; }
+.canvas-note a:hover { text-decoration: underline; }
+.canvas-note a[hidden] { display: none; }

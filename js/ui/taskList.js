@@ -1,7 +1,7 @@
 // taskList.js: draws the list of assignments in the main area.
 
 import { getData, update } from '../store.js';
-import { tasksForView, groupTasks, applyFilters, toggleComplete, deleteTask, restoreTask, isOverdue } from '../tasks.js';
+import { tasksForView, groupTasks, applyFilters, toggleComplete, deleteTask, restoreTask, isOverdue, isMissing } from '../tasks.js';
 import { friendlyDate, friendlyTime, daysFromToday } from '../dates.js';
 import { showToast } from './toast.js';
 import { openTaskPanel } from './taskPanel.js';
@@ -53,14 +53,18 @@ export function render() {
   renderSummary();
 
   const tasks = applyFilters(tasksForView(currentView), settings);
-  const open = tasks.filter((t) => !t.completed);
+  // Missing Canvas work is pinned to the very top, whatever the sort
+  const missing = tasks.filter(isMissing).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const open = tasks.filter((t) => !t.completed && !isMissing(t));
   const done = tasks.filter((t) => t.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
 
   rememberTasks();
 
   area.replaceChildren();
 
-  if (!open.length) {
+  if (missing.length) area.append(missingSection(missing));
+
+  if (!open.length && !missing.length) {
     const kind = filtersOn ? 'filtered' : currentView.startsWith('class:') ? 'class' : currentView;
     area.append(emptyState(kind, done.length > 0));
   }
@@ -100,15 +104,42 @@ export function render() {
     }
     area.append(section);
   }
+
+  // Assignments that disappeared from Canvas: shown crossed out for 3 days, then deleted
+  const removed = getData().tasks.filter((t) => t.removedAt && (!currentView.startsWith('class:') || t.classId === currentView.slice(6)));
+  if (removed.length && (currentView === 'all' || currentView.startsWith('class:'))) {
+    const section = document.createElement('section');
+    section.className = 'task-group group-removed';
+    section.innerHTML = '<h2 class="group-title"><span>Removed from Canvas</span><span class="group-count"></span></h2><p class="group-note">These were deleted in Canvas. They’ll disappear from here 3 days after they were removed.</p>';
+    section.querySelector('.group-count').textContent = removed.length;
+    const list = document.createElement('ul');
+    list.className = 'task-list';
+    removed.forEach((t) => list.append(taskCard(t)));
+    section.append(list);
+    area.append(section);
+  }
+}
+
+function missingSection(missing) {
+  const section = document.createElement('section');
+  section.className = 'task-group group-missing';
+  section.innerHTML = `<h2 class="group-title"><span aria-hidden="true">🚨</span><span>Missing</span><span class="group-count">${missing.length}</span></h2>`;
+  const list = document.createElement('ul');
+  list.className = 'task-list';
+  missing.forEach((t) => list.append(taskCard(t)));
+  section.append(list);
+  return section;
 }
 
 /** One friendly line under the title, like "1 overdue · 2 due today". */
 function renderSummary() {
-  const open = getData().tasks.filter((t) => !t.completed && t.dueDate);
-  const overdue = open.filter((t) => daysFromToday(t.dueDate) < 0).length;
+  const open = getData().tasks.filter((t) => !t.completed && !t.removedAt && t.dueDate);
+  const missingCount = open.filter(isMissing).length;
+  const overdue = open.filter((t) => daysFromToday(t.dueDate) < 0).length - missingCount;
   const today = open.filter((t) => daysFromToday(t.dueDate) === 0).length;
   const tomorrow = open.filter((t) => daysFromToday(t.dueDate) === 1).length;
   const parts = [];
+  if (missingCount) parts.push(`<span class="sum-overdue">🚨 ${missingCount} missing</span>`);
   if (overdue) parts.push(`<span class="sum-overdue">${overdue} overdue</span>`);
   if (today) parts.push(`<span class="sum-soon">${today} due today</span>`);
   if (tomorrow) parts.push(`${tomorrow} due tomorrow`);
@@ -138,6 +169,9 @@ export function taskCard(task) {
   li.dataset.id = task.id;
   if (task.completed) li.classList.add('is-done');
   if (isOverdue(task)) li.classList.add('is-overdue');
+  if (isMissing(task)) li.classList.add('is-missing');
+  if (task.source === 'canvas') li.classList.add('is-canvas');
+  if (task.removedAt) li.classList.add('is-removed');
   if (cls) li.style.setProperty('--class-color', cls.color);
   rememberTasks();
   if (!seenIds.has(task.id)) { li.classList.add('is-new'); seenIds.add(task.id); }
@@ -160,6 +194,8 @@ export function taskCard(task) {
   title.textContent = task.title;
   const meta = document.createElement('span');
   meta.className = 'task-meta';
+  if (task.removedAt) meta.append(chip('Removed from Canvas', 'chip-removed'));
+  else if (isMissing(task)) meta.append(chip('MISSING', 'chip-missing'));
   if (cls) meta.append(chip(cls.name, 'chip-class'));
   if (task.dueDate) meta.append(dueChip(task));
   if (task.type !== 'homework') meta.append(chip(TYPE_LABELS[task.type], `chip-type chip-${task.type}`));
@@ -170,6 +206,7 @@ export function taskCard(task) {
     meta.append(chip(`☑ ${done}/${task.subtasks.length}`, 'chip-plain'));
   }
   if (task.notes.trim()) meta.append(chip('🗒 Notes', 'chip-plain'));
+  if (task.source === 'canvas') meta.append(chip('🎓 Canvas', 'chip-canvas'));
   body.append(title, meta);
   body.addEventListener('click', () => openTaskPanel(task.id));
 

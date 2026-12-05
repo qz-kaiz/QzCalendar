@@ -2,7 +2,7 @@
 // It reads the same saved tasks as the list, so both always match.
 
 import { getData, update } from '../store.js';
-import { applyFilters } from '../tasks.js';
+import { applyFilters, isMissing } from '../tasks.js';
 import { getActiveView, selectView } from './sidebar.js';
 import { CLASS_COLORS } from '../classes.js';
 import { todayStr, addDays, startOfWeek, isWeekend, parseDateStr, friendlyTime, dateLimits, inDateRange } from '../dates.js';
@@ -126,7 +126,7 @@ function activeClassId() {
 function calendarTasks() {
   const { tasks, settings } = getData();
   const classId = activeClassId();
-  return applyFilters(tasks, settings).filter((t) => !t.completed && t.dueDate && (!classId || t.classId === classId));
+  return applyFilters(tasks, settings).filter((t) => !t.completed && !t.removedAt && t.dueDate && (!classId || t.classId === classId));
 }
 
 /** Class color, or a cheerful color picked from the task's id so it never changes. */
@@ -288,6 +288,7 @@ function taskBar(task, today) {
   const bar = document.createElement('button');
   bar.className = 'cal-bar';
   bar.style.setProperty('--bar-color', taskColor(task));
+  if (task.source === 'canvas') bar.classList.add('is-canvas');
   if (task.dueDate < today) bar.classList.add('is-overdue');
   else if (task.dueDate === today) bar.classList.add('is-due-today');
 
@@ -303,14 +304,20 @@ function taskBar(task, today) {
     title.prepend(icon);
   }
   bar.append(title);
+  if (isMissing(task)) {
+    const tag = document.createElement('span');
+    tag.className = 'cal-bar-missing';
+    tag.textContent = 'MISSING';
+    bar.append(tag);
+  }
   if (task.dueTime) {
     const time = document.createElement('span');
     time.className = 'cal-bar-time';
     time.textContent = friendlyTime(task.dueTime);
     bar.append(time);
   }
-  const urgency = task.dueDate < today ? ', overdue' : task.dueDate === today ? ', due today' : '';
-  bar.setAttribute('aria-label', `${task.title}${urgency}${task.dueTime ? ', due ' + friendlyTime(task.dueTime) : ''}. Open details`);
+  const urgency = isMissing(task) ? ', missing' : task.dueDate < today ? ', overdue' : task.dueDate === today ? ', due today' : '';
+  bar.setAttribute('aria-label', `${task.title}${urgency}${task.source === 'canvas' ? ', from Canvas' : ''}${task.dueTime ? ', due ' + friendlyTime(task.dueTime) : ''}. Open details`);
   bar.addEventListener('click', (e) => { e.stopPropagation(); openTaskPanel(task.id); });
   li.append(bar);
   return li;
@@ -381,7 +388,7 @@ function overdueStrip(today) {
   toggle.className = 'cal-overdue-toggle';
   toggle.dataset.fk = 'overdue';
   toggle.setAttribute('aria-expanded', String(overdueOpen));
-  toggle.innerHTML = `<span aria-hidden="true">⚠️</span> <strong>${overdue.length} overdue</strong> <span class="cal-overdue-hint"></span>
+  toggle.innerHTML = `<span aria-hidden="true">⚠️</span> <strong>${overdue.length} missing or overdue</strong> <span class="cal-overdue-hint"></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
   toggle.querySelector('.cal-overdue-hint').textContent = overdueOpen ? 'Hide' : 'Show';
   toggle.addEventListener('click', () => { overdueOpen = !overdueOpen; renderCalendar(); });

@@ -131,8 +131,10 @@ function findOrCreateClass(d, course, summary) {
     cls.canvasName = course;
     return cls.id;
   }
+  // Skip red, so a class never looks like a "missing" warning
+  const palette = CLASS_COLORS.filter((c) => c.name !== 'Red');
   const used = new Set(d.classes.map((c) => c.color));
-  const color = (CLASS_COLORS.find((c) => !used.has(c.value)) || CLASS_COLORS[d.classes.length % CLASS_COLORS.length]).value;
+  const color = (palette.find((c) => !used.has(c.value)) || palette[d.classes.length % palette.length]).value;
   cls = { id: newId(), name: course, color, canvasName: course };
   d.classes.push(cls);
   summary.classesAdded++;

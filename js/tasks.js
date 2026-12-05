@@ -60,7 +60,15 @@ export function restoreTask(task) {
 // ----- Views -----
 
 export function isOverdue(task) {
-  return !task.completed && task.dueDate && daysFromToday(task.dueDate) < 0;
+  return !task.completed && !task.removedAt && task.dueDate && daysFromToday(task.dueDate) < 0;
+}
+
+/**
+ * "Missing" = a Canvas assignment whose due date has passed and that you haven't checked off.
+ * (Canvas's calendar feed can't tell us whether you actually turned it in.)
+ */
+export function isMissing(task) {
+  return task.source === 'canvas' && isOverdue(task);
 }
 
 const VIEW_FILTERS = {
@@ -72,6 +80,7 @@ const VIEW_FILTERS = {
 };
 
 export function tasksForView(view, tasks = getData().tasks) {
+  tasks = tasks.filter((t) => !t.removedAt); // removed-from-Canvas tasks are shown separately
   if (view.startsWith('class:')) {
     const classId = view.slice(6);
     return tasks.filter((t) => t.classId === classId);

@@ -71,7 +71,7 @@ export function renderDayPanel() {
   titleEl.textContent = d.toLocaleDateString(undefined, { weekday: diff >= -1 && diff <= 1 ? 'long' : undefined, month: 'long', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 
   const tasks = getData().tasks
-    .filter((t) => t.dueDate === date)
+    .filter((t) => t.dueDate === date && !t.removedAt)
     .sort((a, b) => Number(a.completed) - Number(b.completed) || (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99'));
 
   list.replaceChildren();

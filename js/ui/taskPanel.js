@@ -105,6 +105,13 @@ export function openTaskPanel(id) {
   form.querySelector(`input[name="priority"][value="${task.priority}"]`).checked = true;
   renderSubtasks();
 
+  // Canvas tasks: a note and a link back to the assignment in Canvas
+  const note = document.getElementById('panel-canvas-note');
+  const link = document.getElementById('panel-canvas-link');
+  note.hidden = task.source !== 'canvas';
+  link.hidden = !task.canvasUrl;
+  if (task.canvasUrl) link.href = task.canvasUrl;
+
   panel.showModal();
   autoGrow(f.title);
   f.title.focus();
