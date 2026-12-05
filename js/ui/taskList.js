@@ -7,12 +7,8 @@ import { showToast } from './toast.js';
 
 const area = document.getElementById('task-area');
 let currentView = 'all';
-let justAddedId = null;
-
-/** Call before the next render to give a new task a gentle entrance. */
-export function markJustAdded(id) {
-  justAddedId = id;
-}
+// Remember which tasks we've already drawn, so only brand-new ones get the entrance animation
+let seenIds = null;
 
 const EMPTY_MESSAGES = {
   all: ['🎉', 'Nothing to do yet', 'Type an assignment in the box at the top and press Enter.'],
@@ -32,6 +28,9 @@ export function render() {
   const tasks = tasksForView(currentView);
   const open = tasks.filter((t) => !t.completed);
   const done = tasks.filter((t) => t.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+
+  const firstRender = seenIds === null;
+  if (firstRender) seenIds = new Set(getData().tasks.map((t) => t.id));
 
   area.replaceChildren();
 
@@ -92,7 +91,7 @@ function taskCard(task) {
   if (task.completed) li.classList.add('is-done');
   if (isOverdue(task)) li.classList.add('is-overdue');
   if (cls) li.style.setProperty('--class-color', cls.color);
-  if (task.id === justAddedId) { li.classList.add('is-new'); justAddedId = null; }
+  if (!seenIds.has(task.id)) { li.classList.add('is-new'); seenIds.add(task.id); }
 
   // Check circle
   const check = document.createElement('button');

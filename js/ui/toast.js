@@ -8,8 +8,10 @@ export function showToast(message, { actionLabel, onAction, duration = 5000 } = 
     region.className = 'toast-region';
     region.setAttribute('role', 'status');
     region.setAttribute('aria-live', 'polite');
-    document.body.append(region);
   }
+  // A pop-up window blocks clicks on everything behind it, so show toasts inside it when one is open
+  const host = document.querySelector('dialog[open]') || document.body;
+  if (region.parentElement !== host) host.append(region);
 
   const toast = document.createElement('div');
   toast.className = 'toast';

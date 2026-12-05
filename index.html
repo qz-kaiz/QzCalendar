@@ -79,5 +79,21 @@
       </div>
     </main>
   </div>
+
+  <dialog class="dialog" id="class-dialog" aria-labelledby="class-dialog-title">
+    <div class="dialog-header">
+      <h2 id="class-dialog-title">Manage classes</h2>
+      <button class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="dialog-hint">Click a color dot to change it. Click a name to rename it.</p>
+    <ul class="class-rows" id="class-rows"></ul>
+    <form class="add-class" id="add-class-form" autocomplete="off">
+      <label class="visually-hidden" for="new-class-name">New class name</label>
+      <input id="new-class-name" type="text" maxlength="40" placeholder="New class name, e.g. AP Biology">
+      <button class="btn btn-primary" type="submit">Add class</button>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -1,4 +1,7 @@
-// sidebar.js: switching views (All, Today, ...) and the phone slide-out menu
+// sidebar.js: switching views (All, Today, a class, ...) and the phone slide-out menu
+
+import { getData } from '../store.js';
+import { countForView } from '../tasks.js';
 
 const VIEW_TITLES = {
   all: 'All tasks',
@@ -7,41 +10,30 @@ const VIEW_TITLES = {
   overdue: 'Overdue',
 };
 
-export function initSidebar(onViewChange) {
-  const sidebar = document.getElementById('sidebar');
-  const menuBtn = document.getElementById('menu-btn');
-  const scrim = document.getElementById('scrim');
-  const title = document.getElementById('view-title');
+let activeView = 'all';
+let onChange = () => {};
 
-  // Clicking a view button makes it active and tells the app
-  document.getElementById('view-list').addEventListener('click', (event) => {
+const sidebar = document.getElementById('sidebar');
+const classList = document.getElementById('class-list');
+const title = document.getElementById('view-title');
+const menuBtn = document.getElementById('menu-btn');
+const scrim = document.getElementById('scrim');
+
+export function getActiveView() {
+  return activeView;
+}
+
+export function initSidebar(onViewChange) {
+  onChange = onViewChange;
+
+  // Clicking any view or class button switches to it
+  sidebar.addEventListener('click', (event) => {
     const item = event.target.closest('.nav-item');
     if (!item) return;
-
-    sidebar.querySelectorAll('.nav-item').forEach((el) => {
-      el.classList.remove('is-active');
-      el.removeAttribute('aria-current');
-    });
-    item.classList.add('is-active');
-    item.setAttribute('aria-current', 'page');
-
-    const view = item.dataset.view;
-    title.textContent = VIEW_TITLES[view];
+    selectView(item.dataset.view);
     closeMenu();
-    onViewChange(view);
   });
 
-  // Phone menu: open/close the drawer
-  function openMenu() {
-    sidebar.classList.add('is-open');
-    scrim.hidden = false;
-    menuBtn.setAttribute('aria-expanded', 'true');
-  }
-  function closeMenu() {
-    sidebar.classList.remove('is-open');
-    scrim.hidden = true;
-    menuBtn.setAttribute('aria-expanded', 'false');
-  }
   menuBtn.addEventListener('click', () =>
     sidebar.classList.contains('is-open') ? closeMenu() : openMenu()
   );
@@ -49,4 +41,72 @@ export function initSidebar(onViewChange) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
   });
+
+  renderSidebar();
+}
+
+export function selectView(view) {
+  activeView = view;
+  renderSidebar();
+  onChange(view);
+}
+
+/** Redraw the class list, counts and which item is highlighted. */
+export function renderSidebar() {
+  const { classes } = getData();
+
+  // If the class being viewed was removed, go back to All
+  if (activeView.startsWith('class:') && !classes.some((c) => `class:${c.id}` === activeView)) {
+    activeView = 'all';
+    onChange(activeView);
+  }
+
+  classList.replaceChildren();
+  if (!classes.length) {
+    const li = document.createElement('li');
+    li.className = 'empty-note';
+    li.textContent = 'No classes yet';
+    classList.append(li);
+  }
+  for (const cls of classes) {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'nav-item';
+    btn.dataset.view = `class:${cls.id}`;
+    btn.innerHTML = '<span class="nav-icon"><span class="class-dot"></span></span><span class="nav-label"></span><span class="count"></span>';
+    btn.querySelector('.class-dot').style.background = cls.color;
+    btn.querySelector('.nav-label').textContent = cls.name;
+    btn.querySelector('.count').dataset.count = `class:${cls.id}`;
+    li.append(btn);
+    classList.append(li);
+  }
+
+  sidebar.querySelectorAll('.nav-item').forEach((el) => {
+    const isActive = el.dataset.view === activeView;
+    el.classList.toggle('is-active', isActive);
+    if (isActive) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+
+  sidebar.querySelectorAll('[data-count]').forEach((el) => {
+    const n = countForView(el.dataset.count);
+    el.textContent = n;
+    el.toggleAttribute('data-zero', n === 0);
+  });
+
+  const cls = classes.find((c) => `class:${c.id}` === activeView);
+  title.textContent = cls ? cls.name : VIEW_TITLES[activeView];
+  document.title = `${title.textContent} · QzCalendar`;
+}
+
+// Phone menu
+function openMenu() {
+  sidebar.classList.add('is-open');
+  scrim.hidden = false;
+  menuBtn.setAttribute('aria-expanded', 'true');
+}
+function closeMenu() {
+  sidebar.classList.remove('is-open');
+  scrim.hidden = true;
+  menuBtn.setAttribute('aria-expanded', 'false');
 }
