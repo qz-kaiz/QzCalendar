@@ -66,6 +66,17 @@
           <li class="empty-note">No classes yet</li>
         </ul>
       </div>
+
+      <div class="canvas-sync" id="canvas-sync" hidden>
+        <span class="canvas-sync-icon" aria-hidden="true">🎓</span>
+        <div class="canvas-sync-body">
+          <strong>Canvas</strong>
+          <span id="canvas-sync-text" aria-live="polite"></span>
+        </div>
+        <button class="icon-btn" id="canvas-sync-btn" aria-label="Refresh from Canvas" title="Refresh from Canvas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>
+        </button>
+      </div>
     </nav>
     <div class="scrim" id="scrim" hidden></div>
 
@@ -371,6 +382,26 @@
       <details class="canvas-details">
         <summary>How do I find my link?</summary>
         <div class="canvas-help" data-canvas-help></div>
+      </details>
+      <details class="canvas-details" id="helper-details">
+        <summary>Turn on automatic refresh (one-time setup, about 10 minutes)</summary>
+        <p class="dialog-hint">Browsers don't let websites read Canvas directly, so a tiny helper script in <strong>your own Google account</strong> fetches your calendar for QzCalendar. It only works with Canvas calendar links and saves nothing.</p>
+        <ol class="canvas-steps helper-steps">
+          <li>Go to <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com</a> and start a new project. (If your school account doesn't allow it, use a personal Google account.)</li>
+          <li>Delete the code that's there and paste the helper code: <button type="button" class="text-btn" id="copy-helper">Copy helper code</button> <a class="text-btn" href="tools/canvas-helper.gs" target="_blank" rel="noopener">view it</a></li>
+          <li>Click <strong>Deploy → New deployment</strong>, click the ⚙️ gear and pick <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click <strong>Deploy</strong>.</li>
+          <li>Google asks you to authorize. Pick your account, click <strong>Advanced → Go to (your project)</strong>, then <strong>Allow</strong>. It's safe because it's your own script.</li>
+          <li>Copy the <strong>Web app URL</strong> (it ends in <code>/exec</code>) and paste it here:</li>
+        </ol>
+        <form class="canvas-link-form" id="helper-form" autocomplete="off" novalidate>
+          <label class="visually-hidden" for="helper-link">Helper Web app URL</label>
+          <div class="canvas-link-row">
+            <input id="helper-link" type="url" inputmode="url" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+            <button class="btn btn-primary" type="submit">Save &amp; test</button>
+          </div>
+          <p class="form-error" id="helper-error" role="alert" hidden></p>
+          <p class="form-success" id="helper-ok" role="status" hidden></p>
+        </form>
       </details>
       <div class="button-row">
         <button class="btn btn-secondary" id="canvas-upload-btn">Upload .ics file…</button>

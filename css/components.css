@@ -612,3 +612,25 @@ kbd {
 .canvas-note a { font-weight: 700; color: var(--accent); text-decoration: none; width: fit-content; }
 .canvas-note a:hover { text-decoration: underline; }
 .canvas-note a[hidden] { display: none; }
+
+/* ---------- Canvas status in the sidebar ---------- */
+.canvas-sync {
+  display: flex; align-items: center; gap: 10px;
+  margin: 28px 4px 0; padding: 10px 6px 10px 12px;
+  border-radius: var(--radius); background: var(--surface-2);
+  font-size: 13px; color: var(--text-muted);
+}
+.canvas-sync[hidden] { display: none; }
+.canvas-sync-icon { font-size: 20px; }
+.canvas-sync-body { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+.canvas-sync-body strong { color: var(--text); font-size: 13px; }
+.canvas-sync.has-error #canvas-sync-text { color: var(--danger); }
+.canvas-sync .icon-btn { width: 36px; height: 36px; }
+.canvas-sync .icon-btn svg { width: 18px; height: 18px; }
+.canvas-sync .icon-btn.is-spinning svg { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.helper-steps { font-size: 14px; margin: 10px 0 12px; }
+.helper-steps code { font-size: 12px; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); }
+.helper-steps a { color: var(--accent); font-weight: 600; }
+.form-success { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--success); }

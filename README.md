@@ -60,3 +60,29 @@ All data is stored in your own browser. Nothing is sent anywhere.
 - Keyboard: arrow keys move between days, **T** jumps to today, **Enter** opens a day, **Page Up/Down** changes week, **Esc** closes panels
 - Class, type and priority filters work in both tabs
 - On phones the days stack top to bottom
+
+## Canvas import (Phase 3)
+
+- First visit shows a welcome screen; it's also under **Settings → Canvas → Show welcome screen**
+- Paste your Canvas **Calendar Feed** link (Canvas → Calendar → Calendar Feed), or upload the `.ics` file
+- Imports assignments only; each course becomes a class; titles with test/quiz/exam/midterm/final become Tests
+- Re-imports never duplicate (matched by Canvas id) and never overwrite your own edits
+- Past-due Canvas work you haven't checked off is shown as **MISSING** (red, pinned to the top)
+- Assignments deleted in Canvas show as "Removed from Canvas" for 3 days, then disappear
+- The feed link is stored only in your browser and is left out of backup files
+
+### Automatic refresh
+
+Browsers block websites from reading Canvas directly (CORS), and Netlify is blocked by the school filter,
+so a tiny **Google Apps Script** helper in your own Google account fetches the feed: [`tools/canvas-helper.gs`](tools/canvas-helper.gs).
+It only accepts Canvas calendar feed links and stores nothing. Setup steps are in **Settings → Canvas → Turn on automatic refresh**.
+With the helper on, QzCalendar refreshes when it opens, every 30 minutes, and when you come back to the tab.
+
+| Path | What it does |
+| --- | --- |
+| `js/canvas/ics.js` | Reads `.ics` calendar files |
+| `js/canvas/canvasImport.js` | Turns Canvas events into assignments (classes, types, edits, removals) |
+| `js/canvas/canvasSync.js` | Downloads the feed (through the helper) |
+| `js/canvas/autoRefresh.js` | Automatic refresh and the Canvas status in the sidebar |
+| `js/ui/welcome.js`, `js/ui/canvasConnect.js` | Welcome screen and connecting Canvas |
+| `tools/canvas-helper.gs` | The Google Apps Script helper |

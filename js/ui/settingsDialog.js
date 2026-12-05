@@ -5,7 +5,8 @@ import { toDateStr } from '../dates.js';
 import { setTheme } from './theme.js';
 import { showToast } from './toast.js';
 import { connectWithLink, importFromFile, fillCanvasHelp, describeImport } from './canvasConnect.js';
-import { maskLink } from '../canvas/canvasSync.js';
+import { maskLink, looksLikeHelperLink, testHelper } from '../canvas/canvasSync.js';
+import { refreshCanvas } from '../canvas/autoRefresh.js';
 
 const dialog = document.getElementById('settings-dialog');
 const showCompleted = document.getElementById('set-show-completed');
@@ -61,6 +62,52 @@ export function initSettingsDialog() {
     renderCanvasStatus();
   });
 
+  // Automatic refresh helper
+  const helperForm = document.getElementById('helper-form');
+  const helperInput = document.getElementById('helper-link');
+  const helperError = document.getElementById('helper-error');
+  const helperOk = document.getElementById('helper-ok');
+  helperForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    helperError.hidden = true;
+    helperOk.hidden = true;
+    const helper = helperInput.value.trim();
+    if (!looksLikeHelperLink(helper)) {
+      helperError.textContent = 'That doesn\u2019t look like a Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec.';
+      helperError.hidden = false;
+      return;
+    }
+    if (!getCanvasLink()) {
+      helperError.textContent = 'Save your Canvas Calendar Feed link above first, then test the helper.';
+      helperError.hidden = false;
+      return;
+    }
+    const btn = helperForm.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Testing…';
+    try {
+      const count = await testHelper(helper);
+      update((d) => { d.settings.canvasHelper = helper; });
+      helperOk.textContent = `It works! The helper can see ${count} assignment${count === 1 ? '' : 's'}. Automatic refresh is on.`;
+      helperOk.hidden = false;
+      refreshCanvas();
+    } catch (err) {
+      helperError.textContent = err.message;
+      helperError.hidden = false;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save & test';
+    }
+  });
+  document.getElementById('copy-helper').addEventListener('click', async (e) => {
+    try {
+      const code = await (await fetch('tools/canvas-helper.gs')).text();
+      await navigator.clipboard.writeText(code);
+      e.target.textContent = 'Copied ✓';
+      setTimeout(() => { e.target.textContent = 'Copy helper code'; }, 2000);
+    } catch {
+      showToast('Couldn\u2019t copy. Use "view it" and copy the code from there.');
+    }
+  });
+
   document.getElementById('show-welcome').addEventListener('click', async () => {
     dialog.close();
     const { openWelcome } = await import('./welcome.js');
@@ -79,7 +126,9 @@ function renderCanvasStatus() {
     const when = new Date(settings.canvasLastSync).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     parts.push(`${count} assignment${count === 1 ? '' : 's'} from Canvas, last updated ${when}`);
   }
+  if (settings.canvasHelper) parts.push('✓ Automatic refresh is on');
   el.textContent = parts.join(' · ');
+  document.getElementById('helper-link').value = settings.canvasHelper || '';
   document.getElementById('settings-canvas-link').placeholder = link ? 'Paste a new link to replace the saved one' : 'Paste your Canvas Calendar Feed link';
 }
 

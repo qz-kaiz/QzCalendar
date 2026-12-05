@@ -35,7 +35,7 @@ export async function connectWithLink(link, errorEl, button) {
     return await syncFromCanvas(link);
   } catch (err) {
     if (err.message === 'NEEDS_HELPER') {
-      showError(errorEl, 'Link saved! Your browser won’t let QzCalendar read Canvas directly yet. For now, open the link in a new tab to download the .ics file, then use "upload" below. Automatic refresh is coming soon.');
+      showError(errorEl, 'Link saved! Your browser won’t let QzCalendar read Canvas directly, so for now open the link in a new tab to download the .ics file and use "upload" below. To make it automatic, set up the helper in Settings → Canvas (takes about 10 minutes).');
     } else {
       showError(errorEl, err.message || 'Something went wrong talking to Canvas. Try again in a minute.');
     }

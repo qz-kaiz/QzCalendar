@@ -28,21 +28,44 @@ export function maskLink(link) {
   }
 }
 
+/** Does this look like a Google Apps Script web app link? */
+export function looksLikeHelperLink(link) {
+  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(link.trim());
+}
+
+async function viaHelper(helper, link) {
+  let res;
+  try {
+    res = await fetch(`${helper}?url=${encodeURIComponent(link)}`, { cache: 'no-store' });
+  } catch {
+    throw new Error("Couldn't reach your Canvas helper. Check your internet, or test the helper in Settings → Canvas.");
+  }
+  const text = await res.text();
+  if (!res.ok || text.startsWith('ERROR:')) {
+    throw new Error(text.startsWith('ERROR:') ? `Canvas helper: ${text.slice(6).trim()}` : "Your Canvas helper didn't answer properly. Check it in Settings → Canvas.");
+  }
+  if (!/BEGIN:VCALENDAR/.test(text)) {
+    throw new Error('Your Canvas helper needs permission. Re-check that "Who has access" is set to "Anyone" (see Settings → Canvas).');
+  }
+  return text;
+}
+
 async function download(link) {
-  // 1) Try Canvas directly
+  const helper = getData().settings.canvasHelper;
+  if (helper) return viaHelper(helper, link);
+
+  // No helper yet: try Canvas directly (this usually gets blocked by the browser)
   try {
     const res = await fetch(link, { cache: 'no-store' });
     if (res.ok) return await res.text();
-  } catch { /* blocked by the browser: try the helper next */ }
-
-  // 2) Try your helper, if you've set one up
-  const helper = getData().settings.canvasHelper;
-  if (helper) {
-    const res = await fetch(`${helper}?url=${encodeURIComponent(link)}`, { cache: 'no-store' });
-    if (res.ok) return await res.text();
-    throw new Error("Your Canvas helper didn't answer. Check it in Settings → Canvas.");
-  }
+  } catch { /* blocked */ }
   throw new Error('NEEDS_HELPER');
+}
+
+/** Test a helper link with the saved Canvas link. Returns the number of assignments it sees. */
+export async function testHelper(helper, link = getCanvasLink()) {
+  const text = await viaHelper(helper, link);
+  return (text.match(/UID:event-assignment-/g) || []).length;
 }
 
 /** Download and import. Returns the import summary, or throws an Error with a friendly message. */
