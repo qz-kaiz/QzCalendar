@@ -12,13 +12,14 @@ import { renderCalendar, initCalendarKeys, goToToday } from './ui/calendar.js';
 import { initTabs, applyTab, selectTab, currentTab } from './ui/tabs.js';
 import { initDayPanel, renderDayPanel, isDayPanelOpen } from './ui/dayPanel.js';
 import { initAddDialog, openAddDialog } from './ui/addDialog.js';
-import { cleanUpRemovedTasks } from './canvas/canvasImport.js';
+import { cleanUpRemovedTasks, applyAssumeDoneOnce } from './canvas/canvasImport.js';
 import { initWelcome } from './ui/welcome.js';
 import { startAutoRefresh } from './canvas/autoRefresh.js';
 
 initTheme();
 initMotion();
 cleanUpRemovedTasks(); // delete Canvas tasks that were removed more than 3 days ago
+applyAssumeDoneOnce(); // old Canvas work from before the "assume done" rule starts checked off
 initSidebar((view) => {
   setView(view);
   // Today / Upcoming / Overdue are list views, so clicking them switches to the List

@@ -634,3 +634,24 @@ kbd {
 .helper-steps code { font-size: 12px; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); }
 .helper-steps a { color: var(--accent); font-weight: 600; }
 .form-success { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--success); }
+
+/* Past due (Canvas, not yet "missing"): a gentle nudge to confirm you turned it in */
+.task-card.is-pastdue { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); background: color-mix(in srgb, var(--warning-soft) 55%, var(--surface)); }
+.chip-pastdue { background: var(--warning-soft); color: var(--warning); font-weight: 700; }
+.turned-in-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid var(--success, #16a34a); background: var(--surface);
+  color: var(--success, #16a34a); font-size: 13px; font-weight: 700; white-space: nowrap;
+  transition: background-color var(--speed), color var(--speed), transform 180ms var(--spring, ease);
+}
+.turned-in-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.turned-in-btn:hover { background: var(--success, #16a34a); color: var(--surface); transform: translateY(-1px); }
+.turned-in-btn:active { transform: scale(0.94); }
+.task-card.is-missing .turned-in-btn { background: #fff; border-color: #fff; color: #c62839; }
+.task-card.is-missing .turned-in-btn:hover { background: #ffe4e6; }
+@media (max-width: 560px) { .turned-in-btn span { display: none; } .turned-in-btn { width: 34px; padding: 0; justify-content: center; } }
+
+.canvas-desc { display: grid; gap: 4px; padding-top: 6px; border-top: 1px dashed var(--border); }
+.canvas-desc[hidden] { display: none; }
+.canvas-desc p { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); max-height: 220px; overflow: auto; }

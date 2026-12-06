@@ -1,7 +1,7 @@
 // taskList.js: draws the list of assignments in the main area.
 
 import { getData, update } from '../store.js';
-import { tasksForView, groupTasks, applyFilters, toggleComplete, deleteTask, restoreTask, isOverdue, isMissing } from '../tasks.js';
+import { tasksForView, groupTasks, applyFilters, toggleComplete, deleteTask, restoreTask, isOverdue, isMissing, isPastDue } from '../tasks.js';
 import { friendlyDate, friendlyTime, daysFromToday } from '../dates.js';
 import { showToast } from './toast.js';
 import { openTaskPanel } from './taskPanel.js';
@@ -170,6 +170,7 @@ export function taskCard(task) {
   if (task.completed) li.classList.add('is-done');
   if (isOverdue(task)) li.classList.add('is-overdue');
   if (isMissing(task)) li.classList.add('is-missing');
+  if (isPastDue(task)) li.classList.add('is-pastdue');
   if (task.source === 'canvas') li.classList.add('is-canvas');
   if (task.removedAt) li.classList.add('is-removed');
   if (cls) li.style.setProperty('--class-color', cls.color);
@@ -196,6 +197,7 @@ export function taskCard(task) {
   meta.className = 'task-meta';
   if (task.removedAt) meta.append(chip('Removed from Canvas', 'chip-removed'));
   else if (isMissing(task)) meta.append(chip('MISSING', 'chip-missing'));
+  else if (isPastDue(task)) meta.append(chip('Past due · did you submit?', 'chip-pastdue'));
   if (cls) meta.append(chip(cls.name, 'chip-class'));
   if (task.dueDate) meta.append(dueChip(task));
   if (task.type !== 'homework') meta.append(chip(TYPE_LABELS[task.type], `chip-type chip-${task.type}`));
@@ -218,7 +220,19 @@ export function taskCard(task) {
   del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   del.addEventListener('click', () => removeWithUndo(li, task));
 
-  li.append(check, body, del);
+  li.append(check, body);
+
+  // Canvas work that's past due: a quick "Turned in" button, since Canvas's feed can't tell us
+  if (isMissing(task) || isPastDue(task)) {
+    const turnedIn = document.createElement('button');
+    turnedIn.className = 'turned-in-btn';
+    turnedIn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><span>Turned in</span>';
+    turnedIn.setAttribute('aria-label', `I turned in "${task.title}"`);
+    turnedIn.addEventListener('click', () => completeWithAnimation(li, task));
+    li.append(turnedIn);
+  }
+
+  li.append(del);
   return li;
 }
 

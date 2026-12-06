@@ -64,11 +64,19 @@ export function isOverdue(task) {
 }
 
 /**
- * "Missing" = a Canvas assignment whose due date has passed and that you haven't checked off.
- * (Canvas's calendar feed can't tell us whether you actually turned it in.)
+ * "Missing" = a Canvas assignment that's 2+ days past due and that you haven't checked off.
+ * (Canvas's calendar feed can't tell us whether you actually turned it in, so we give you
+ * a couple of days to tap "Turned in" before showing the big red warning.)
  */
+export const MISSING_AFTER_DAYS = 2;
+
 export function isMissing(task) {
-  return task.source === 'canvas' && isOverdue(task);
+  return task.source === 'canvas' && isOverdue(task) && daysFromToday(task.dueDate) <= -MISSING_AFTER_DAYS;
+}
+
+/** A Canvas assignment that just passed its due date: we ask "did you submit?" before calling it missing. */
+export function isPastDue(task) {
+  return task.source === 'canvas' && isOverdue(task) && !isMissing(task);
 }
 
 const VIEW_FILTERS = {

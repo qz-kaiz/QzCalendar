@@ -9,11 +9,14 @@
 
 import { getData, update, newId } from '../store.js';
 import { CLASS_COLORS } from '../classes.js';
-import { inImportRange } from '../dates.js';
+import { inImportRange, daysFromToday } from '../dates.js';
 import { CANVAS_FIELDS } from '../tasks.js';
 import { parseICS } from './ics.js';
 
 const REMOVED_DAYS = 3;
+// Assignments that were due more than a week ago when they first show up are probably already
+// turned in (the feed can't tell us), so they start checked off. You can always uncheck them.
+const ASSUME_DONE_AFTER_DAYS = 7;
 const TEST_WORDS = /\b(test|exam|quiz|midterm|final|assessment|unit test|chapter test)s?\b/i;
 
 /** "Lab report [AP Biology]" -> { title: "Lab report", course: "AP Biology" }. Handles brackets inside the course name. */
@@ -62,7 +65,10 @@ export function importCanvasICS(text) {
       const fromCanvas = { title, dueDate: event.start.date, dueTime: event.start.time, classId, type: guessType(title) };
       const existing = d.tasks.find((t) => t.canvasUid === event.uid);
 
+      const description = cleanDescription(event.description);
+
       if (!existing) {
+        const assumeDone = daysFromToday(event.start.date) < -ASSUME_DONE_AFTER_DAYS;
         d.tasks.push({
           id: newId(),
           ...fromCanvas,
@@ -70,9 +76,11 @@ export function importCanvasICS(text) {
           estimateMin: null,
           notes: '',
           subtasks: [],
-          completed: false,
-          completedAt: null,
+          completed: assumeDone,
+          completedAt: assumeDone ? now : null,
+          autoCompleted: assumeDone,
           source: 'canvas',
+          canvasDescription: description,
           canvasUid: event.uid,
           canvasUrl: event.url || null,
           editedFields: [],
@@ -91,6 +99,7 @@ export function importCanvasICS(text) {
         if (existing[key] !== fromCanvas[key]) { existing[key] = fromCanvas[key]; changed = true; }
       }
       if (event.url && existing.canvasUrl !== event.url) existing.canvasUrl = event.url;
+      if ((existing.canvasDescription || '') !== description) existing.canvasDescription = description;
       if (existing.removedAt) { existing.removedAt = null; changed = true; } // it came back
       if (changed) { existing.updatedAt = now; summary.updated++; }
     }
@@ -107,6 +116,29 @@ export function importCanvasICS(text) {
   });
 
   return summary;
+}
+
+/** Canvas descriptions can be long; keep a readable chunk. */
+function cleanDescription(text) {
+  const t = (text || '').replace(/\n{3,}/g, '\n\n').trim();
+  return t.length > 1500 ? `${t.slice(0, 1500).trimEnd()}…` : t;
+}
+
+/**
+ * One-time fix for assignments imported before the "assume done" rule:
+ * Canvas work more than a week past due that was never checked off gets checked off.
+ */
+export function applyAssumeDoneOnce() {
+  if (getData().settings.assumeDoneApplied) return;
+  update((d) => {
+    const now = new Date().toISOString();
+    for (const t of d.tasks) {
+      if (t.source === 'canvas' && !t.completed && !t.removedAt && t.dueDate && daysFromToday(t.dueDate) < -ASSUME_DONE_AFTER_DAYS) {
+        t.completed = true; t.completedAt = now; t.autoCompleted = true;
+      }
+    }
+    d.settings.assumeDoneApplied = true;
+  });
 }
 
 /** Delete tasks that were removed from Canvas more than 3 days ago. */

@@ -111,6 +111,9 @@ export function openTaskPanel(id) {
   note.hidden = task.source !== 'canvas';
   link.hidden = !task.canvasUrl;
   if (task.canvasUrl) link.href = task.canvasUrl;
+  const desc = document.getElementById('panel-canvas-desc');
+  desc.hidden = !task.canvasDescription;
+  document.getElementById('panel-canvas-desc-text').textContent = task.canvasDescription || '';
 
   panel.showModal();
   autoGrow(f.title);
