@@ -2,6 +2,7 @@
 
 import { subscribe } from './store.js';
 import { initTheme } from './ui/theme.js';
+import { initMotion } from './ui/motion.js';
 import { initSidebar, renderSidebar } from './ui/sidebar.js';
 import { initClassDialog } from './ui/classDialog.js';
 import { initTaskPanel } from './ui/taskPanel.js';
@@ -16,6 +17,7 @@ import { initWelcome } from './ui/welcome.js';
 import { startAutoRefresh } from './canvas/autoRefresh.js';
 
 initTheme();
+initMotion();
 cleanUpRemovedTasks(); // delete Canvas tasks that were removed more than 3 days ago
 initSidebar((view) => {
   setView(view);

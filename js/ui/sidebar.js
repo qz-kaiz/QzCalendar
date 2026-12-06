@@ -90,6 +90,7 @@ export function renderSidebar() {
 
   sidebar.querySelectorAll('[data-count]').forEach((el) => {
     const n = countForView(el.dataset.count);
+    if (el.textContent !== '' && el.textContent !== String(n)) bump(el); // little pop when a number changes
     el.textContent = n;
     el.toggleAttribute('data-zero', n === 0);
   });
@@ -109,4 +110,10 @@ function closeMenu() {
   sidebar.classList.remove('is-open');
   scrim.hidden = true;
   menuBtn.setAttribute('aria-expanded', 'false');
+}
+
+function bump(el) {
+  el.classList.remove('bump');
+  void el.offsetWidth; // restart the animation
+  el.classList.add('bump');
 }
